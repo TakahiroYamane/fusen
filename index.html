@@ -75,10 +75,13 @@ body[data-tool=pen] .ink,body[data-tool=erase] .ink{pointer-events:auto;cursor:c
 .layer .note.nar .ni{margin-top:0!important;max-width:100%!important}
 .layer .note.nar.s1{padding:4px 3px 3px 22px!important}
 .layer .note.nar.s1 .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx{padding-right:3.2em;overflow-wrap:anywhere}
+.tx{padding-right:5.6em;overflow-wrap:anywhere}
 .layer .note .tx{padding-right:0;margin-top:14px}
-.layer .note.s1 .tx{margin-top:0;padding-right:3.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.note em{position:absolute;right:5px;top:3px;font:700 13px/1.2 'Zen Kaku Gothic New',sans-serif;font-style:normal;opacity:.7}
+.layer .note.s1 em{display:none}
+.layer .note.s1 .tx{margin-top:0;padding-right:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn{position:absolute;right:0;top:0;width:32px;height:28px;display:grid;place-items:center;font:700 18px/1 'Zen Kaku Gothic New',sans-serif;color:rgba(0,0,0,.55);cursor:pointer;z-index:3;border-radius:0 3px 0 8px}
+.mn:active{background:rgba(0,0,0,.1)}
+.note em{position:absolute;right:32px;top:3px;font:700 13px/1.2 'Zen Kaku Gothic New',sans-serif;font-style:normal;opacity:.7}
 .ni{flex:1 1 auto;min-height:0;width:100%;max-height:120px;overflow:visible}
 .layer .note:not(.s1) .ni{margin-top:14px}
 .layer .note.s1 .ni{max-width:calc(100% - 3.4em)}
@@ -127,6 +130,28 @@ legend{font-size:13px;color:var(--mute);margin-bottom:4px}
 .snaps{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow:auto}
 .snaps div{display:flex;align-items:center;gap:10px;font-size:14px}.snaps div span{flex:1}
 .snaps button{min-height:36px;font-size:13px}
+#qmenu{position:fixed;z-index:40;min-width:200px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 40px -12px rgba(0,0,0,.45)}
+#qmenu[hidden]{display:none}
+#qmenu button{display:block;width:100%;text-align:left;border:0;background:none;min-height:44px;border-radius:10px;font-size:16px}
+#qmenu button:hover,#qmenu button:focus-visible{background:var(--half)}
+#qmenu .danger{color:#d6336c}
+#qmenu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+.stk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.stk-head h2{margin:0!important}
+.stk-head button{min-height:36px;font-size:13px;padding:0 10px}
+.stacks{margin-bottom:16px}
+.stacks:empty::before{content:"定例など何度も使う付箋を登録すると、ここからドラッグするたびに1枚ずつ貼れます。";font-size:13px;color:var(--mute)}
+.note.stack{min-height:64px!important;box-shadow:3px 3px 0 -1px var(--c),3px 3px 0 0 rgba(0,0,0,.12),6px 6px 0 -1px var(--c),6px 6px 0 0 rgba(0,0,0,.12),0 8px 14px -6px rgba(0,0,0,.45);margin:0 6px 6px 0}
+.note.stack .tx{padding-right:3.2em}
+.note.stack em{right:6px}
+.note.stack::before{content:"束";position:absolute;left:6px;top:5px;font:700 12px/18px 'Zen Kaku Gothic New',sans-serif;width:20px;text-align:center;border-radius:4px;background:rgba(0,0,0,.6);color:#fff}
+#zones{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;display:flex;gap:14px;pointer-events:none}
+#zones[hidden]{display:none}
+.zone{display:flex;align-items:center;gap:8px;min-width:170px;justify-content:center;padding:18px 22px;border-radius:16px;background:var(--card);color:var(--ink);border:2px dashed var(--hr);font-weight:700;font-size:16px;box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
+.zone svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.zone.on{border-style:solid;border-color:var(--acc);background:var(--acc);color:var(--onacc)}
+.zone.del{color:#d6336c}.zone.del.on{background:#d6336c;border-color:#d6336c;color:#fff}
+#cdays span{min-width:48px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);max-width:90vw}
 #toast[hidden]{display:none}
 #fmsg,.fmsg{margin:8px 0 0;font-size:13px;color:#d6336c;min-height:1em}
@@ -162,7 +187,9 @@ body[data-mode=plan] #projMain{display:none}
 .pj{display:inline-block;align-self:flex-start;font:700 13px/1.3 'Zen Kaku Gothic New',sans-serif;color:#fff;background:var(--pc);border-radius:6px;padding:0 6px;margin-bottom:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .layer .note.haspj{box-shadow:inset 4px 0 0 var(--pc),0 1px 0 rgba(0,0,0,.08),0 6px 12px -6px rgba(0,0,0,.45)}
 .layer .note .pj,.pdet .pj{display:none}
-.note .pj{max-width:calc(100% - 3.8em)}
+.note .pj{max-width:calc(100% - 6em)}
+.layer .note.nar .mn{width:22px;height:24px;font-size:15px}
+.layer .note.nar.s1{padding-right:22px!important}
 .dl{display:block;font:700 13px/1.2 'Zen Kaku Gothic New',sans-serif;color:#c92a2a;margin-top:2px}
 .dh i{display:block;font:700 12px/1.25 'Zen Kaku Gothic New',sans-serif;font-style:normal;color:#fff;background:#d6336c;border-radius:5px;padding:1px 4px;margin:3px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tfilter{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}
@@ -191,7 +218,7 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
 <header class="bar">
  <h1>付箋ボード <small style="font-size:12px;color:var(--mute);font-weight:400">オフライン版</small></h1>
  <div class="seg" id="modeSeg"><button data-m="plan" class="on">予定</button><button data-m="proj">プロジェクト</button></div>
- <div class="wknav po"><button id="prevW" aria-label="1週間戻る">«</button><button id="prev" aria-label="1日戻る">‹</button><span id="wk"></span><button id="next" aria-label="1日進む">›</button><button id="nextW" aria-label="1週間進む">»</button><button id="today">今週</button></div>
+ <div class="wknav po"><button id="prevW" aria-label="1週間戻る">«</button><button id="prev" aria-label="1日戻る">‹</button><span id="wk"></span><button id="next" aria-label="1日進む">›</button><button id="nextW" aria-label="1週間進む">»</button><button id="today">今日</button></div>
  <div class="seg po" id="viewSeg"><button data-v="week" class="on">週</button><button data-v="day">日</button></div>
  <div class="seg po" id="tools"><button data-t="move" class="on">移動</button><button data-t="pen">ペン</button><button data-t="erase">消しゴム</button></div>
  <div class="pens po" id="pens"></div>
@@ -202,10 +229,12 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
 </header>
 <main id="planMain">
  <aside class="tray">
+  <div class="stk-head"><h2>よく使う付箋</h2><button id="stkAdd" type="button">＋ 束を作る</button></div>
+  <div class="tlist stacks" id="stacks"></div>
   <h2>未配置の付箋 <small id="tcount"></small></h2>
   <div class="tfilter" id="tfilter"></div>
   <div class="tlist" id="tray"></div>
-  <p>付箋をドラッグして予定に貼ります。下端をつまむと時間を伸び縮みできます。空いている枠をタップしても書けます。</p>
+  <p>付箋をドラッグして予定に貼ります。ドラッグ中に下に出る「削除」「トレイにコピー」に落とすとすぐ処理できます。右上の「⋯」でもメニューが開きます。下端をつまむと時間を伸び縮みできます。空いている枠をタップしても書けます。</p>
   <p id="sample">最初はサンプルの付箋が入っています。タップで編集・削除できます。</p>
  </aside>
  <section class="sched" id="sched">
@@ -242,6 +271,17 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  <div class="acts" style="margin-top:8px"><label class="filebtn"><input type="file" id="dload" accept=".json,application/json,text/plain">ファイルから</label><span class="sp"></span><button type="button" id="dclose">閉じる</button><button type="button" id="dimport" class="pri">読み込んで置き換える</button></div>
  <p id="dmsg" class="fmsg" role="status"></p>
 </div></dialog>
+<div id="qmenu" role="menu" hidden></div>
+<div id="zones" hidden><div class="zone" data-z="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>トレイにコピー</div><div class="zone del" data-z="del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>削除</div></div>
+<dialog id="cdlg"><div>
+ <h2>まとめてコピー</h2>
+ <p class="dnote" id="cinfo"></p>
+ <fieldset><legend>曜日</legend><div class="chips" id="cdays"></div></fieldset>
+ <div class="acts" style="margin-bottom:12px"><button type="button" data-pre="same">同じ曜日</button><button type="button" data-pre="wd">平日</button><button type="button" data-pre="all">毎日</button></div>
+ <fieldset><legend>期間</legend><div class="chips" id="cweeks"></div></fieldset>
+ <p id="cmsg" class="dnote" role="status"></p>
+ <div class="acts"><span class="sp"></span><button type="button" id="ccancel">やめる</button><button type="button" id="cgo" class="pri">コピーする</button></div>
+</div></dialog>
 <div id="toast" role="status" hidden></div>
 <button id="fab" aria-label="ペンと消しゴムを切り替え">消しゴムにする</button>
 <dialog id="sheet"><form id="f">
@@ -249,7 +289,7 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  <svg id="pad" viewBox="0 0 300 180"></svg>
  <div class="padtools"><div class="seg" id="padSeg"><button type="button" data-t="pen" class="on">ペン</button><button type="button" data-t="erase">消しゴム</button></div><span></span><button type="button" id="padUndo">1画戻す</button><button type="button" id="padClear">消す</button></div>
  <label class="tf">文字で入力（任意）<input id="ftx" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
- <div class="row2"><label class="tf">プロジェクト<select id="fpj"></select></label><label class="tf">締切（任意）<input id="fdue" type="date"></label></div>
+ <div class="row2"><label class="tf">プロジェクト<select id="fpj"></select></label><label class="tf" id="fdueL">締切（任意）<input id="fdue" type="date"></label></div>
  <fieldset><legend>所要時間</legend><div class="chips" id="fdur"></div></fieldset>
  <fieldset><legend>色</legend><div class="chips" id="fcol"></div></fieldset>
  <label class="chk" id="fdoneL"><input type="checkbox" id="fdone"> 完了</label>
@@ -266,7 +306,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gid=()=>Math.random().toString(36).slice(2,10);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let state={notes:[],projects:[]},mode='plan',selPj=null,trayPj='all';
+let state={notes:[],projects:[],stacks:[]},mode='plan',selPj=null,trayPj='all';
 try{if(localStorage.getItem(LS+'-mode')==='proj')mode='proj'}catch(e){}
 const PCOL=['#1c4fd8','#d6336c','#0c8599','#e8590c','#7048e8','#2b8a3e'];
 const pjOf=id=>state.projects.find(p=>p.id===id);ink={},tool='move',pen=PENS[0],db=null,uid=null,hist=[],dirtyBoard=false,dirtyInk=new Set(),inkLoaded=new Set(),penSeen=false,touched=false,seeded=false,lastDrag=0;
@@ -275,7 +315,7 @@ const today0=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(
 const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const dow=d=>(d.getDay()+6)%7;
 const dayDiff=(a,b)=>Math.round((b-a)/864e5);
-let wStart=monday(new Date()),dDate=today0(),view='week';
+let wStart=today0(),dDate=today0(),view='week'; /* week view opens on today and shows the next 7 days */
 try{if(localStorage.getItem(LS+'-view')==='day')view='day'}catch(e){}
 const wkKey=(d=monday(new Date()))=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const keyOf=d=>wkKey(monday(d));
@@ -301,14 +341,14 @@ let boardT=0,inkT={};
 function shiftP(p,dy){const a=String(p).split(' ');for(let i=1;i<a.length;i+=2)a[i]=String(+a[i]+dy);return a.join(' ')}
 function migNotes(notes,h){const ds=((+h||6)-H0)*2;if(ds)notes.forEach(n=>{if(n.wk&&n.slot!=null)n.slot=clamp(+n.slot+ds,0,ROWS-(+n.dur||30)/30)});return notes}
 function migInk(arr,h){const dy=((+h||6)-H0)*2*RH;return dy?arr.map(s=>Object.assign({},s,{p:shiftP(s.p,dy)})):arr}
-function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.notes)){state.notes=migNotes(j.notes,j.h0);state.projects=Array.isArray(j.projects)?j.projects:[];ink=j.ink||{};for(const k in ink)ink[k]=migInk(ink[k]||[],j.h0);boardT=+j.t||0;inkT=j.it||{};return true}}catch(e){}return false}
+function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.notes)){state.notes=migNotes(j.notes,j.h0);state.projects=Array.isArray(j.projects)?j.projects:[];state.stacks=Array.isArray(j.stacks)?j.stacks:[];ink=j.ink||{};for(const k in ink)ink[k]=migInk(ink[k]||[],j.h0);boardT=+j.t||0;inkT=j.it||{};return true}}catch(e){}return false}
 let lsOK=true;
 /* ==== DATA SAFETY (keep across every future revision) ====
    - The storage key LS ('fusen-week-v1') and the IndexedDB name 'fusen-board' must never change.
    - Old saved data must always load: add migrations, never drop fields you do not understand.
    - Every save goes to localStorage AND IndexedDB; one daily snapshot is kept for 30 days. */
 const OFFLINE=true;
-const payload=()=>({app:'fusen-board',v:2,h0:H0,t:boardT,it:inkT,notes:state.notes,projects:state.projects,ink});
+const payload=()=>({app:'fusen-board',v:2,h0:H0,t:boardT,it:inkT,notes:state.notes,projects:state.projects,stacks:state.stacks,ink});
 const IDB={db:null};
 function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('fusen-board',1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('snaps'))d.createObjectStore('snaps')};q.onsuccess=()=>{IDB.db=q.result;r(IDB.db)};q.onerror=()=>r(null);q.onblocked=()=>r(null)}catch(e){r(null)}})}
 function idb(store,mode,fn){return new Promise(r=>{if(!IDB.db)return r(null);try{const tx=IDB.db.transaction(store,mode);const q=fn(tx.objectStore(store));tx.oncomplete=()=>r(q?q.result:null);tx.onerror=tx.onabort=()=>r(null)}catch(e){r(null)}})}
@@ -317,8 +357,8 @@ function idbSave(){clearTimeout(idbT);idbT=setTimeout(async()=>{if(!IDB.db)retur
  await idb('kv','readwrite',o=>o.put(p,'main'));await idb('snaps','readwrite',o=>o.put(p,day));
  const keys=(await idb('snaps','readonly',o=>o.getAllKeys()))||[];const old=keys.sort().slice(0,Math.max(0,keys.length-30));
  if(old.length)await idb('snaps','readwrite',o=>{old.forEach(k=>o.delete(k));return null})},400)}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({notes:state.notes,projects:state.projects,ink,t:boardT,it:inkT,h0:H0}));lsOK=true}catch(e){lsOK=false}idbSave()}
-function applyData(o){state.notes=migNotes(Array.isArray(o.notes)?o.notes:[],o.h0);state.projects=Array.isArray(o.projects)?o.projects:[];
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({notes:state.notes,projects:state.projects,stacks:state.stacks,ink,t:boardT,it:inkT,h0:H0}));lsOK=true}catch(e){lsOK=false}idbSave()}
+function applyData(o){state.notes=migNotes(Array.isArray(o.notes)?o.notes:[],o.h0);state.projects=Array.isArray(o.projects)?o.projects:[];state.stacks=Array.isArray(o.stacks)?o.stacks:[];
  const ni={};for(const k in (o.ink||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o.ink[k]))ni[k]=migInk(o.ink[k],o.h0);ink=ni}
 const setStatus=t=>$('#status').textContent=t;
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
@@ -334,7 +374,7 @@ async function flush(){
  if(saving||((st||ps||drag||rz)&&(!deferredSince||Date.now()-deferredSince<4000))){if(!saving&&!deferredSince)deferredSince=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,500);return}
  deferredSince=0;lsSave();if(!db){setStatus(lsOK?'この端末に保存済み':'保存先に接続できません');return}
  saving=true;
- try{if(dirtyBoard){dirtyBoard=false;try{await withTimeout(col().doc('board').set(plain({notes:state.notes,projects:state.projects,t:boardT,h0:H0})),15000)}catch(e){dirtyBoard=true;throw e}}
+ try{if(dirtyBoard){dirtyBoard=false;try{await withTimeout(col().doc('board').set(plain({notes:state.notes,projects:state.projects,stacks:state.stacks,t:boardT,h0:H0})),15000)}catch(e){dirtyBoard=true;throw e}}
   for(const k of [...dirtyInk]){dirtyInk.delete(k);try{await withTimeout(col().doc('ink-'+k).set(plain({strokes:ink[k]||[],t:inkT[k]||Date.now(),h0:H0})),15000)}catch(e){dirtyInk.add(k);throw e}}
   retried=0;setStatus('保存済み')}
  catch(e){const c=e&&e.code||'error';setStatus('保存できませんでした（'+c+'）・再試行します');
@@ -355,14 +395,14 @@ async function connect(){if(!(await waitClaude())){setStatus(lsOK?'この端末�
   const b=val(await withTimeout(col().doc('board').get(),10000));
   if(b&&Array.isArray(b.notes))migNotes(b.notes,b.h0);
   const dbT=b?(+b.t||1):0;
-  if(b&&Array.isArray(b.notes)&&!touched&&(seeded||dbT>=boardT)){state.notes=b.notes;state.projects=Array.isArray(b.projects)?b.projects:[];boardT=dbT;seeded=false;$('#sample').hidden=true;lsSave()}
+  if(b&&Array.isArray(b.notes)&&!touched&&(seeded||dbT>=boardT)){state.notes=b.notes;state.projects=Array.isArray(b.projects)?b.projects:[];state.stacks=Array.isArray(b.stacks)?b.stacks:[];boardT=dbT;seeded=false;$('#sample').hidden=true;lsSave()}
   else if(!seeded||touched){dirtyBoard=true;boardT=boardT||Date.now();Object.keys(ink).forEach(k=>{dirtyInk.add(k);inkT[k]=inkT[k]||Date.now()})}
   await Promise.all(visWeeks().map(loadInk));clearTimeout(t);render();
   if(dirtyBoard||dirtyInk.size)flush();else setStatus('保存済み')
  }catch(e){clearTimeout(t);db=null;setStatus('この端末に保存')}}
 
-function snap(){const i={};visWeeks().forEach(k=>i[k]=ink[k]||[]);hist.push(JSON.stringify({n:state.notes,p:state.projects,i}));if(hist.length>40)hist.shift();$('#undo').disabled=false}
-function undo(){const s=hist.pop();if(!s)return;const o=JSON.parse(s);state.notes=o.n;state.projects=o.p||[];for(const k in o.i){ink[k]=o.i[k];changed(false,k)}changed(true);render();$('#undo').disabled=!hist.length}
+function snap(){const i={};visWeeks().forEach(k=>i[k]=ink[k]||[]);hist.push(JSON.stringify({n:state.notes,p:state.projects,s:state.stacks,i}));if(hist.length>40)hist.shift();$('#undo').disabled=false}
+function undo(){const s=hist.pop();if(!s)return;const o=JSON.parse(s);state.notes=o.n;state.projects=o.p||[];state.stacks=o.s||state.stacks;for(const k in o.i){ink[k]=o.i[k];changed(false,k)}changed(true);render();$('#undo').disabled=!hist.length}
 
 const pcolor=p=>PCOL.includes(p.color)?p.color:PCOL[0];
 const fmtDate=s=>{const a=String(s).split('-').map(Number);return a.length===3&&a.every(isFinite)?`${a[1]}/${a[2]}`:''};
@@ -373,12 +413,12 @@ function noteHTML(n,g,c,extra,ln,lns){const len=n.dur/30;const ik=Array.isArray(
  const pj=n.pid?pjOf(n.pid):null,pjh=pj?`<span class="pj" style="--pc:${pcolor(pj)}">${esc(pj.name)}</span>`:'';
  const dl=n.due&&!g?`<span class="dl">〆 ${esc(fmtDate(n.due))}</span>`:'';
  const pos=g?`;--d:${c||0};--ln:${ln||0};--lns:${lns||1};top:${(+n.slot||0)*RH+1}px;height:${len*RH-2}px`:'';
- return `<div class="note${n.done?' done':''}${g&&len<2?' s1':''}${g&&lns>1&&view==='week'?' nar':''}${pj?' haspj':''}" data-id="${esc(n.id)}" style="--c:${COLORS[n.color]||COLORS.y};--pc:${pj?pcolor(pj):'transparent'}${pos}">${pjh}${ik}${tx}${dl}${extra||''}<b class="ck" role="button" aria-label="${n.done?'完了を取り消す':'完了にする'}"></b><em>${durLabel(+n.dur||30)}</em>${g?'<i class="rz"></i>':''}</div>`}
+ return `<div class="note${n.done?' done':''}${g&&len<2?' s1':''}${g&&lns>1&&view==='week'?' nar':''}${pj?' haspj':''}" data-id="${esc(n.id)}" style="--c:${COLORS[n.color]||COLORS.y};--pc:${pj?pcolor(pj):'transparent'}${pos}">${pjh}${ik}${tx}${dl}${extra||''}<b class="ck" role="button" aria-label="${n.done?'完了を取り消す':'完了にする'}"></b><b class="mn" role="button" aria-label="メニュー">⋯</b><em>${durLabel(+n.dur||30)}</em>${g?'<i class="rz"></i>':''}</div>`}
 function render(){const ds=colDates(),td=new Date().toDateString(),wk=view==='week',N=ds.length;
  document.documentElement.style.setProperty('--n',N);
  const f=d=>`${d.getMonth()+1}月${d.getDate()}日`;
  $('#wk').textContent=wk?`${f(ds[0])} – ${f(ds[6])}`:`${f(dDate)}（${DN[dow(dDate)]}）`;
- $('#today').textContent=wk?'今週':'今日';
+ $('#today').textContent='今日';
  $('#viewSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  inkEl.setAttribute('viewBox',`0 0 ${N*100} ${ROWS*RH}`);
  const placed=state.notes.filter(n=>n.wk).map(n=>({n,c:colOfNote(n),s:+n.slot||0,e:(+n.slot||0)+(+n.dur||30)/30})).filter(x=>x.c>=0);
@@ -396,6 +436,8 @@ function render(){const ds=colDates(),td=new Date().toDateString(),wk=view==='we
  const fp=state.projects.filter(p=>allTn.some(n=>n.pid===p.id));
  $('#tfilter').innerHTML=fp.length?[`<button data-f="all" class="${trayPj==='all'?'on':''}">すべて</button>`,...fp.map(p=>`<button data-f="${esc(p.id)}" class="${trayPj===p.id?'on':''}">${esc(p.name)}</button>`)].join(''):'';
  const tn=trayPj==='all'?allTn:allTn.filter(n=>n.pid===trayPj);
+ $('#stacks').innerHTML=state.stacks.map(st=>{const pj=st.pid?pjOf(st.pid):null;const ik=Array.isArray(st.ink)&&st.ink.length?`<svg class="ni" viewBox="0 0 300 180" preserveAspectRatio="xMinYMin meet">${st.ink.map(x=>`<path d="${pathD(x.p)}"/>`).join('')}</svg>`:'';
+  return `<div class="note stack" data-sid="${esc(st.id)}" style="--c:${COLORS[st.color]||COLORS.y};--pc:${pj?pcolor(pj):'transparent'}">${pj?`<span class="pj" style="--pc:${pcolor(pj)}">${esc(pj.name)}</span>`:''}${ik}${st.text?`<span class="tx">${esc(st.text)}</span>`:''}<em>${durLabel(+st.dur||30)}</em></div>`}).join('');
  $('#tray').innerHTML=tn.length?tn.map(n=>noteHTML(n,false)).join(''):'<div class="empty">付箋はありません。「＋ 付箋」から書けます。</div>';
  $('#tcount').textContent=tn.length?tn.length+'枚':'';
  const ti=ds.findIndex(d=>d.toDateString()===td),now=new Date(),mm=(now.getHours()-H0)*60+now.getMinutes();
@@ -452,7 +494,7 @@ $('#fab').addEventListener('click',()=>setTool(tool==='erase'?'pen':'erase'));
 $('#pens').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pen=PENS[+b.dataset.p];$('#pens').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 async function refresh(){render();await Promise.all(visWeeks().map(loadInk));renderInk()}
 function step(n){if(view==='week')wStart=addD(wStart,n);else dDate=addD(dDate,n);refresh()}
-function goToday(){if(view==='week')wStart=monday(new Date());else dDate=today0();refresh()}
+function goToday(){if(view==='week')wStart=today0();else dDate=today0();refresh()}
 function setView(v){if(v===view)return;
  if(v==='day'){const t=today0(),i=dayDiff(wStart,t);dDate=i>=0&&i<7?t:wStart}
  else{const i=dayDiff(wStart,dDate);if(i<0||i>6)wStart=monday(dDate)}
@@ -484,29 +526,42 @@ const colAt=(x,cr)=>{const N=colDates().length;return clamp(Math.floor((x-cr.lef
 function target(x,y,len){const cr=cols.getBoundingClientRect(),sr=sched.getBoundingClientRect(),hb=$('#dh').getBoundingClientRect().bottom;
  if(x<cr.left||x>cr.right||y<hb||y>sr.bottom)return null;
  const c=colAt(x,cr);return{c,...posOf(c),slot:clamp(Math.round((y-drag.oy-cr.top)/RH),0,ROWS-len)}}
+const zoneAt=(x,y)=>{for(const el of document.querySelectorAll('.zone')){const r=el.getBoundingClientRect();if(r.width&&x>=r.left-8&&x<=r.right+8&&y>=r.top-8&&y<=r.bottom+8)return el.dataset.z}return null};
 const overTray=(x,y)=>{const r=$('.tray').getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('.note');if(!el||sheet.open||e.target.closest('.ink'))return;
  if(e.pointerType==='pen')penSeen=true;
+ if(el.dataset.sid){const sk=state.stacks.find(x=>x.id===el.dataset.sid);if(!sk)return;const r=el.getBoundingClientRect();drag={el,stack:sk,item:sk,x0:e.clientX,y0:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,moved:false,pid:e.pointerId};return}
  const n=find(el.dataset.id);if(!n)return;
  if(e.target.closest('.ck')){e.preventDefault();snap();n.done=!n.done;changed(true);render();lastDrag=Date.now();return}
+ if(e.target.closest('.mn')){e.preventDefault();lastDrag=Date.now();const b=e.target.closest('.mn').getBoundingClientRect();openQuick(n,b.left-150,b.bottom+4);return}
  if(e.target.classList.contains('rz')){rz={el,n,y0:e.clientY,len0:n.dur/30,len:n.dur/30,pid:e.pointerId};return}
- const r=el.getBoundingClientRect();drag={el,n,x0:e.clientX,y0:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,moved:false,pid:e.pointerId}});
+ const r=el.getBoundingClientRect();drag={el,n,item:n,x0:e.clientX,y0:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,moved:false,pid:e.pointerId};});
 window.addEventListener('pointermove',e=>{
  if(rz&&e.pointerId===rz.pid){rz.len=clamp(rz.len0+Math.round((e.clientY-rz.y0)/RH),1,ROWS-rz.n.slot);rz.el.style.height=rz.len*RH-2+'px';rz.el.classList.toggle('s1',rz.len<2);rz.el.querySelector('em').textContent=durLabel(rz.len*30);return}
  if(!drag||e.pointerId!==drag.pid)return;
  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.moved=true;
-  ghost=drag.el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=drag.w+'px';ghost.style.height=drag.h+'px';document.body.appendChild(ghost);drag.el.classList.add('lifted')}
+  ghost=drag.el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=drag.w+'px';ghost.style.height=drag.h+'px';document.body.appendChild(ghost);if(!drag.stack){drag.el.classList.add('lifted');$('#zones').hidden=false;$('#toast').hidden=true}}
  ghost.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(-2deg)`;
- const len=drag.n.dur/30,t=target(e.clientX,e.clientY,len),p=pv();
+ const z=drag.stack?null:zoneAt(e.clientX,e.clientY);document.querySelectorAll('.zone').forEach(x=>x.classList.toggle('on',x.dataset.z===z));
+ const len=(+drag.item.dur||30)/30,t=z?null:target(e.clientX,e.clientY,len),p=pv();
  if(t){p.style.display='block';p.style.setProperty('--d',t.c);p.style.top=t.slot*RH+1+'px';p.style.height=len*RH-2+'px'}else p.style.display='none';
- const sr=sched.getBoundingClientRect();if(e.clientX>sr.left){if(e.clientY>sr.bottom-48)sched.scrollTop+=12;else if(e.clientY<$('#dh').getBoundingClientRect().bottom+36)sched.scrollTop-=12}});
+ const sr=sched.getBoundingClientRect();if(e.clientX>sr.left&&!z){if(e.clientY>sr.bottom-48)sched.scrollTop+=12;else if(e.clientY<$('#dh').getBoundingClientRect().bottom+36)sched.scrollTop-=12}});
 function endPointer(e,cancel){
  if(rz&&e.pointerId===rz.pid){const{n,len,len0}=rz;rz=null;if(!cancel&&len!==len0){snap();n.dur=len*30;changed(true)}render();lastDrag=Date.now();return}
  if(!drag||e.pointerId!==drag.pid)return;const d=drag;drag=null;
  if(ghost){ghost.remove();ghost=null}
+ const z=d.moved&&!d.stack?zoneAt(e.clientX,e.clientY):null;$('#zones').hidden=true;document.querySelectorAll('.zone').forEach(x=>x.classList.remove('on'));
  if(cancel){render();return}
+ if(d.stack){if(!d.moved){openStackSheet(d.stack);return}
+  lastDrag=Date.now();drag=d;const t=target(e.clientX,e.clientY,(+d.stack.dur||30)/30);drag=null;
+  const mk=()=>{const c=JSON.parse(JSON.stringify(d.stack));return{id:gid(),text:c.text||'',ink:c.ink||null,dur:+c.dur||30,color:c.color||'y',done:false,wk:null,pid:c.pid||null,due:''}};
+  if(t){snap();state.notes.push(Object.assign(mk(),{wk:t.wk,day:t.day,slot:t.slot}));changed(true)}
+  else if(overTray(e.clientX,e.clientY)){snap();state.notes.push(mk());changed(true)}
+  render();return}
  if(!d.moved){openSheet(d.n,null);return}
  lastDrag=Date.now();
+ if(z==='del'){snap();state.notes=state.notes.filter(x=>x!==d.n);changed(true);render();toast('削除しました。「元に戻す」で戻せます。');return}
+ if(z==='copy'){snap();dupNote(d.n,'tray');changed(true);render();toast('コピーをトレイに置きました。');return}
  drag=d;const t=target(e.clientX,e.clientY,d.n.dur/30);drag=null;
  if(t){snap();Object.assign(d.n,{wk:t.wk,day:t.day,slot:t.slot});changed(true)}
  else if(overTray(e.clientX,e.clientY)&&d.n.wk){snap();d.n.wk=null;changed(true)}
@@ -558,7 +613,7 @@ function eraseAt(e){const r=inkEl.getBoundingClientRect(),px=e.clientX-r.left,py
 let editing=null,newPos=null,padS=[],ps=null;
 function drawPad(){pad.innerHTML=padS.map(s=>`<path d="${pathD(s.p)}"/>`).join('')}
 function setColor(k){pad.style.setProperty('--c',COLORS[k]||COLORS.y)}
-function openSheet(n,pos,pid){editing=n;newPos=pos;
+function openSheet(n,pos,pid){editing=n;newPos=pos;sheetStack=null;$('#fdueL').hidden=false;
  $('#fpj').innerHTML='<option value="">なし</option>'+state.projects.filter(p=>!p.done||(n&&n.pid===p.id)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
  $('#fpj').value=(n?n.pid:pid)||'';$('#fdue').value=n&&n.due||'';padS=n&&Array.isArray(n.ink)?n.ink.map(s=>({p:s.p})):[];drawPad();
  $('#sh').textContent=n?'付箋を編集':pid&&pjOf(pid)?`「${pjOf(pid).name}」のタスクを書く`:pos?`${DN[pos.day]}曜 ${H0+Math.floor(pos.slot/2)}:${pos.slot%2?'30':'00'} に貼る`:'付箋を書く';
@@ -569,6 +624,14 @@ function openSheet(n,pos,pid){editing=n;newPos=pos;
  $('#fdone').checked=!!(n&&n.done);$('#fdoneL').hidden=!n;$('#fdel').hidden=!n;$('#fback').hidden=!(n&&n.wk);$('#fcopy').hidden=!n;
  $('#fmsg').textContent='';setPadTool('pen');
  sheet.showModal()}
+let sheetStack=null;
+function openStackSheet(sk){openSheet(null,null,sk?sk.pid:null);sheetStack=sk||'new';
+ $('#sh').textContent=sk?'よく使う付箋を編集':'よく使う付箋（束）を作る';$('#fdueL').hidden=true;
+ if(sk){$('#ftx').value=sk.text||'';padS=Array.isArray(sk.ink)?sk.ink.map(x=>({p:x.p})):[];drawPad();
+  document.querySelectorAll('input[name=dur]').forEach(i=>i.checked=+i.value===(+sk.dur||30));
+  document.querySelectorAll('input[name=col]').forEach(i=>i.checked=i.value===sk.color);setColor(sk.color)}
+ $('#fdel').hidden=!sk;$('#fdel').textContent=sk?'束を削除':'削除'}
+$('#stkAdd').onclick=()=>openStackSheet(null);
 $('#fcol').addEventListener('change',e=>setColor(e.target.value));
 const ppt=e=>{const r=pad.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*3000)/10,Math.round((e.clientY-r.top)/r.height*1800)/10]};
 let padTool='pen';
@@ -585,12 +648,60 @@ const padEnd=e=>{if(!ps||e.pointerId!==ps.id)return;padCommit()};
 pad.addEventListener('pointerup',padEnd);pad.addEventListener('pointercancel',padEnd);pad.addEventListener('lostpointercapture',padEnd);
 $('#padUndo').onclick=()=>{padS.pop();drawPad()};$('#padClear').onclick=()=>{padS=[];drawPad()};
 $('#fcancel').onclick=()=>sheet.close();
-$('#fdel').onclick=()=>{if(!editing)return;snap();state.notes=state.notes.filter(n=>n!==editing);changed(true);sheet.close();render()};
+$('#fdel').onclick=()=>{if(sheetStack&&sheetStack!=='new'){snap();state.stacks=state.stacks.filter(x=>x!==sheetStack);changed(true);sheet.close();render();toast('束を削除しました。');return}
+ if(!editing)return;snap();state.notes=state.notes.filter(n=>n!==editing);changed(true);sheet.close();render()};
+/* quick menu (long press on a note) */
+let qn=null;
+function dupNote(n,where){const c=JSON.parse(JSON.stringify(n));c.id=gid();c.done=false;
+ if(where==='tray'||!n.wk){c.wk=null;delete c.day;delete c.slot}
+ else{const d=addD(keyDate(n.wk),(+n.day||0)+(where==='day'?1:7));c.wk=keyOf(d);c.day=dow(d)}
+ state.notes.push(c);return c}
+function openQuick(n,x,y){qn=n;const g=!!n.wk,m=$('#qmenu');
+ m.innerHTML=[`<button data-q="done">${n.done?'未完了に戻す':'完了にする'}</button>`,
+  `<button data-q="tray">コピー（トレイへ）</button>`,
+  g?`<button data-q="day">翌日の同じ時刻にコピー</button><button data-q="week">翌週の同じ時刻にコピー</button><button data-q="multi">まとめてコピー…</button><button data-q="back">トレイに戻す</button>`:'',
+  `<button data-q="stack">よく使う付箋に登録</button>`,
+  `<button data-q="edit">開いて編集</button><hr><button data-q="del" class="danger">削除</button>`].join('');
+ m.hidden=false;const r=m.getBoundingClientRect();
+ m.style.left=Math.max(8,Math.min(x,innerWidth-r.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-r.height-8))+'px';
+ try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}}
+const closeQuick=()=>{$('#qmenu').hidden=true;qn=null};
+$('#qmenu').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||!qn)return;const n=qn,q=b.dataset.q;closeQuick();
+ if(q==='edit'){openSheet(n,null);return}
+ if(q==='multi'){openMulti(n);return}
+ if(q==='stack'){snap();state.stacks.push({id:gid(),text:n.text||'',ink:n.ink?JSON.parse(JSON.stringify(n.ink)):null,dur:+n.dur||30,color:n.color||'y',pid:n.pid||null});changed(true);render();toast('「よく使う付箋」に登録しました。トレイの束からドラッグして使えます。');return}
+ snap();
+ if(q==='done')n.done=!n.done;
+ else if(q==='del'){state.notes=state.notes.filter(x=>x!==n);toast('削除しました。「元に戻す」で戻せます。')}
+ else if(q==='back'){n.wk=null}
+ else{dupNote(n,q);toast(q==='tray'?'コピーをトレイに置きました。':q==='day'?'翌日の同じ時刻にコピーしました。':'翌週の同じ時刻にコピーしました。')}
+ changed(true);render()});
+document.addEventListener('pointerdown',e=>{if(!$('#qmenu').hidden&&!e.target.closest('#qmenu'))closeQuick()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeQuick()});
+sched.addEventListener('scroll',closeQuick,{passive:true});
+/* bulk copy to several days */
+let mn=null;
+$('#cdays').innerHTML=DN.map((d,i)=>`<label><input type="checkbox" name="cday" value="${i}"><span>${d}</span></label>`).join('');
+$('#cweeks').innerHTML=[[1,'この週だけ'],[2,'2週間'],[4,'4週間'],[8,'8週間'],[13,'3か月']].map(([w,l])=>`<label><input type="radio" name="cwk" value="${w}"><span>${l}</span></label>`).join('');
+function multiTargets(){if(!mn)return[];const days=[...document.querySelectorAll('input[name=cday]:checked')].map(i=>+i.value),W=+(document.querySelector('input[name=cwk]:checked')?.value||1);
+ const base=keyDate(mn.wk),own=addD(base,+mn.day||0),out=[];
+ for(let w=0;w<W;w++)for(const d of days){const dt=addD(base,w*7+d);if(dt<=own)continue;const wk=keyOf(dt),day=dow(dt);
+  if(state.notes.some(x=>x.wk===wk&&+x.day===day&&+x.slot===+mn.slot&&(x.text||'')===(mn.text||'')))continue;out.push({wk,day})}
+ return out}
+function updMulti(){const t=multiTargets();$('#cmsg').textContent=t.length?`${t.length}枚コピーされます（すでに同じ付箋がある枠と、元の付箋より前の日は除きます）。`:'コピー先がありません。曜日と期間を選んでください。';$('#cgo').disabled=!t.length}
+function openMulti(n){mn=n;const m=(+n.slot||0)*30+H0*60;$('#cinfo').textContent=`「${n.text||'手書きの付箋'}」を ${Math.floor(m/60)}:${m%60?'30':'00'} にコピーします。`;
+ document.querySelectorAll('input[name=cday]').forEach(i=>i.checked=+i.value===+n.day);document.querySelectorAll('input[name=cwk]').forEach(i=>i.checked=i.value==='4');updMulti();$('#cdlg').showModal()}
+$('#cdlg').addEventListener('change',updMulti);
+$('#cdlg').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b||!mn)return;const p=b.dataset.pre;
+ document.querySelectorAll('input[name=cday]').forEach(i=>i.checked=p==='all'||(p==='wd'&&+i.value<5)||(p==='same'&&+i.value===+mn.day));updMulti()});
+$('#ccancel').onclick=()=>$('#cdlg').close();
+$('#cgo').onclick=()=>{const t=multiTargets();if(!t.length)return;snap();t.forEach(p=>{const c=JSON.parse(JSON.stringify(mn));c.id=gid();c.done=false;c.wk=p.wk;c.day=p.day;state.notes.push(c)});changed(true);$('#cdlg').close();render();toast(`${t.length}枚コピーしました。「元に戻す」でまとめて取り消せます。`)};
 $('#fcopy').onclick=()=>{if(!editing)return;snap();const c=JSON.parse(JSON.stringify(editing));c.id=gid();c.done=false;c.wk=null;delete c.day;delete c.slot;state.notes.push(c);changed(true);sheet.close();render();toast('コピーをトレイに置きました。好きな枠へドラッグしてください。')};
 $('#fback').onclick=()=>{if(!editing)return;snap();editing.wk=null;changed(true);sheet.close();render()};
 function saveNote(){padCommit();
  const pid=$('#fpj').value||null,due=$('#fdue').value||'',text=$('#ftx').value.trim(),dur=+(document.querySelector('input[name=dur]:checked')?.value||30),color=document.querySelector('input[name=col]:checked')?.value||'y',inkv=padS.length?padS.map(s=>({p:s.p})):null;
  if(!editing&&!text&&!inkv){$('#fmsg').textContent='手書きするか、文字を入力してください。';return}
+ if(sheetStack){snap();const v={text,ink:inkv,dur,color,pid};if(sheetStack==='new')state.stacks.push(Object.assign({id:gid()},v));else Object.assign(sheetStack,v);changed(true);sheet.close();render();return}
  snap();
  if(editing){Object.assign(editing,{text,ink:inkv,dur,color,done:$('#fdone').checked,pid,due});if(editing.wk)editing.slot=Math.min(editing.slot,ROWS-dur/30)}
  else{const n={id:gid(),text,ink:inkv,dur,color,done:false,wk:null,pid,due};if(newPos)Object.assign(n,{wk:newPos.wk,day:newPos.day,slot:Math.min(newPos.slot,ROWS-dur/30)});state.notes.push(n)}
@@ -600,7 +711,7 @@ $('#f').addEventListener('submit',e=>{e.preventDefault();saveNote()});
 $('#ftx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#ftx').blur()}});
 
 /* data export / import */
-const exportJSON=()=>JSON.stringify({app:'fusen-board',v:1,h0:H0,t:Date.now(),notes:state.notes,projects:state.projects,ink});
+const exportJSON=()=>JSON.stringify({app:'fusen-board',v:1,h0:H0,t:Date.now(),notes:state.notes,projects:state.projects,stacks:state.stacks,ink});
 const markExport=()=>{try{localStorage.setItem(LS+'-exported',String(Date.now()))}catch(e){}};
 async function showSnaps(){const el=$('#snaps');if(!IDB.db){el.innerHTML='<p class="dnote">このブラウザでは自動バックアップを使えません。</p>';return}
  const keys=((await idb('snaps','readonly',o=>o.getAllKeys()))||[]).sort().reverse();
@@ -634,7 +745,7 @@ idbOpen().then(async d=>{if(!d)return;const p=await idb('kv','readonly',o=>o.get
 /* offline edition: everything stays on this device */
 setStatus('この端末に保存');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v5');
+const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v7');
  setStatus(ok?'この端末に保存・オフライン準備OK':'この端末に保存・オフライン準備中（ネットありで一度閉じて開き直してください）')}catch(e){setStatus('この端末に保存・このブラウザはオフライン非対応')}};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offState,1500)).catch(()=>setStatus('この端末に保存・このブラウザはオフライン非対応')));
  navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(offState,500))}
