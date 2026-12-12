@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>付箋ボード</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -27,7 +27,9 @@ button{font:inherit;font-size:15px;min-height:44px;min-width:44px;padding:0 14px
 button:disabled{opacity:.4}
 button:focus-visible,input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
 .pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px max(2vw,12px);border-bottom:1px solid var(--line)}
+/* keep controls clear of the iPad status bar / app top bar (translucent bars blur what is under them) */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:calc(10px + env(safe-area-inset-top)) max(2vw,12px,env(safe-area-inset-right)) 10px max(2vw,12px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--bg)}
+main{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
 h1{font-size:18px;margin:0 6px 0 0}
 .wknav{display:flex;align-items:center;gap:4px}
 #wk{font-weight:700;min-width:11em;text-align:center;white-space:nowrap}
@@ -145,17 +147,17 @@ legend{font-size:13px;color:var(--mute);margin-bottom:4px}
 .note.stack .tx{padding-right:3.2em}
 .note.stack em{right:6px}
 .note.stack::before{content:"束";position:absolute;left:6px;top:5px;font:700 12px/18px 'Zen Kaku Gothic New',sans-serif;width:20px;text-align:center;border-radius:4px;background:rgba(0,0,0,.6);color:#fff}
-#zones{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;display:flex;gap:14px;pointer-events:none}
+#zones{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:45;display:flex;gap:14px;pointer-events:none}
 #zones[hidden]{display:none}
 .zone{display:flex;align-items:center;gap:8px;min-width:170px;justify-content:center;padding:18px 22px;border-radius:16px;background:var(--card);color:var(--ink);border:2px dashed var(--hr);font-weight:700;font-size:16px;box-shadow:0 12px 30px -10px rgba(0,0,0,.45)}
 .zone svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .zone.on{border-style:solid;border-color:var(--acc);background:var(--acc);color:var(--onacc)}
 .zone.del{color:#d6336c}.zone.del.on{background:#d6336c;border-color:#d6336c;color:#fff}
 #cdays span{min-width:48px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);max-width:90vw}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);max-width:90vw}
 #toast[hidden]{display:none}
 #fmsg,.fmsg{margin:8px 0 0;font-size:13px;color:#d6336c;min-height:1em}
-#fab{position:fixed;right:max(16px,2vw);bottom:max(16px,2vw);z-index:20;display:none;min-height:64px;padding:0 22px;border-radius:32px;font-size:16px;font-weight:700;background:var(--ink);color:var(--bg);border:0;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+#fab{position:fixed;right:max(16px,2vw,env(safe-area-inset-right));bottom:calc(max(16px,2vw) + env(safe-area-inset-bottom));z-index:20;display:none;min-height:64px;padding:0 22px;border-radius:32px;font-size:16px;font-weight:700;background:var(--ink);color:var(--bg);border:0;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
 body[data-tool=pen] #fab,body[data-tool=erase] #fab{display:block}
 /* mode switch: plan (schedule) / proj (projects) */
 body[data-mode=proj] .po,body[data-mode=proj] #planMain,body[data-mode=proj] #fab{display:none!important}
@@ -745,7 +747,7 @@ idbOpen().then(async d=>{if(!d)return;const p=await idb('kv','readonly',o=>o.get
 /* offline edition: everything stays on this device */
 setStatus('この端末に保存');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v7');
+const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v8');
  setStatus(ok?'この端末に保存・オフライン準備OK':'この端末に保存・オフライン準備中（ネットありで一度閉じて開き直してください）')}catch(e){setStatus('この端末に保存・このブラウザはオフライン非対応')}};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offState,1500)).catch(()=>setStatus('この端末に保存・このブラウザはオフライン非対応')));
  navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(offState,500))}
