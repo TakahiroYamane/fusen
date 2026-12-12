@@ -10,9 +10,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="付箋ボード">
 <meta name="theme-color" content="#1c4fd8">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, tactile, a tool you use every morning
    IDEA: a paper weekly planner with sticky notes slapped on it
@@ -68,7 +65,7 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr)}
 .ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none;z-index:4}
 body[data-tool=pen] .ink,body[data-tool=erase] .ink{pointer-events:auto;cursor:crosshair}
 .ink path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.note{position:relative;background:var(--c);color:#2b2a26;border-radius:3px 3px 12px 3px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 12px -6px rgba(0,0,0,.45);padding:6px 8px;font:15px/1.3 'Klee One','Zen Kaku Gothic New',sans-serif;font-weight:600;touch-action:none;cursor:grab;overflow:hidden;display:flex;flex-direction:column}
+.note{position:relative;background:var(--c);color:#2b2a26;border-radius:3px 3px 12px 3px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 6px 12px -6px rgba(0,0,0,.45);padding:6px 8px;font:15px/1.3 'Klee One','Hiragino Maru Gothic ProN','Zen Kaku Gothic New',sans-serif;font-weight:600;touch-action:none;cursor:grab;overflow:hidden;display:flex;flex-direction:column}
 .tray .note{min-height:84px}
 .layer .note{position:absolute;left:calc(var(--d)*100%/var(--n,7) + 3px + var(--ln,0)*(100%/var(--n,7) - 4px)/var(--lns,1));width:calc((100%/var(--n,7) - 4px)/var(--lns,1) - 2px);padding:4px 6px;font-size:14px;z-index:2}
 .layer .note.nar{padding:24px 3px 3px 4px!important;font-size:13px}
@@ -604,7 +601,12 @@ setInterval(()=>{if(!drag&&!rz&&!st)render()},60000);
 /* offline edition: everything stays on this device */
 setStatus('この端末に保存');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* show whether this app can already start without a connection */
+const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v4');
+ setStatus(ok?'この端末に保存・オフライン準備OK':'この端末に保存・オフライン準備中（ネットありで一度閉じて開き直してください）')}catch(e){setStatus('この端末に保存・このブラウザはオフライン非対応')}};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offState,1500)).catch(()=>setStatus('この端末に保存・このブラウザはオフライン非対応')));
+ navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(offState,500))}
+else setStatus('この端末に保存・このブラウザはオフライン非対応');
 }
 </script>
 </body>
