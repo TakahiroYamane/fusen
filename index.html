@@ -176,6 +176,25 @@ legend{font-size:13px;color:var(--mute);margin-bottom:4px}
 .zone.on{border-style:solid;border-color:var(--acc);background:var(--acc);color:var(--onacc)}
 .zone.del{color:#d6336c}.zone.del.on{background:#d6336c;border-color:#d6336c;color:#fff}
 #cdays span{min-width:48px}
+ .syncbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px max(2vw,12px);background:#fff4d6;color:#5c4100;border-bottom:1px solid #f0d58a;font-size:14px}
+.syncbar span{flex:1 1 260px}.syncbar button{min-height:38px}
+.systep{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.systep>b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:14px}
+.systep p{margin:6px 0 0}
+.btnlink{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:700;background:var(--acc);color:var(--onacc)}
+/* compact view: header and tray folded away, one small button left (per device) */
+body.compact .bar,body.compact #syncBar{display:none!important}
+body.compact main{padding-top:env(safe-area-inset-top)}
+body.compact #planMain{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+body.compact #planMain .tray{position:fixed;left:0;top:0;bottom:0;width:min(280px,86vw);z-index:35;max-height:none;overflow:auto;border-right:1px solid var(--line);border-bottom:0;padding:calc(14px + env(safe-area-inset-top)) 14px 14px calc(14px + env(safe-area-inset-left));transform:translateX(-105%);box-shadow:12px 0 30px -12px rgba(0,0,0,.4)}
+body.compact #planMain .tray .tlist{flex-direction:column;overflow:visible}
+body.compact #planMain .tray .note{width:auto}
+body.compact.peek #planMain .tray{transform:none}
+#expBtn,#trayTab{display:none}
+body.compact #expBtn{display:block;position:fixed;top:calc(6px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));z-index:36;min-height:36px;padding:0 12px;border-radius:18px;border:0;background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;opacity:.78;box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+body.compact[data-mode=plan] #trayTab{display:block;position:fixed;left:env(safe-area-inset-left);top:50%;transform:translateY(-50%);z-index:34;writing-mode:vertical-rl;min-height:0;min-width:0;padding:16px 7px;border:0;border-radius:0 12px 12px 0;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;letter-spacing:.2em;opacity:.8}
+body.compact.peek #trayTab{display:none}
+@media (prefers-reduced-motion:no-preference){body.compact #planMain .tray{transition:transform .2s}}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);max-width:90vw}
 #toast[hidden]{display:none}
 #fmsg,.fmsg{margin:8px 0 0;font-size:13px;color:#d6336c;min-height:1em}
@@ -280,9 +299,14 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  <div class="pens po" id="pens"></div>
  <button id="undo" disabled>元に戻す</button>
  <button id="dataBtn">データ</button>
+ <button id="syncBtn" hidden>同期</button>
  <button id="add" class="pri">＋ 付箋</button>
+ <button id="cmpBtn" aria-label="メニューとトレイをたたんで予定表を広く">たたむ</button>
  <span id="status">読み込み中…</span>
 </header>
+<button id="expBtn" aria-label="メニューを表示">メニュー</button>
+<button id="trayTab" aria-label="付箋のトレイを出す">付箋</button>
+<div id="syncBar" class="syncbar" hidden><span>オフライン版で書いた変更があります。ネットにつながっているので、claude.ai版と同期しましょう。</span><button type="button" id="sbGo" class="pri">同期する</button><button type="button" id="sbLater">あとで</button></div>
 <main id="planMain">
  <aside class="tray">
   <div class="stk-head"><h2>よく使う付箋</h2><button id="stkAdd" type="button">＋ 束を作る</button></div>
@@ -370,6 +394,23 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  <fieldset><legend>期間</legend><div class="chips" id="cweeks"></div></fieldset>
  <p id="cmsg" class="dnote" role="status"></p>
  <div class="acts"><span class="sp"></span><button type="button" id="ccancel">やめる</button><button type="button" id="cgo" class="pri">コピーする</button></div>
+</div></dialog>
+<dialog id="sydlg"><div>
+ <h2>claude.ai版と同期</h2>
+ <p class="dnote">オフライン版で書いた分と、claude.ai版（スマホなどと共通）の分を合わせます。上から順に押してください。</p>
+ <div class="systep"><b>1</b><div><a id="syGo" class="btnlink pri" href="https://claude.ai/artifact/2wPV7pAaxYFiKZfR2ihnL1#merge" target="_blank" rel="noopener">claude.ai版へ送る</a><p class="dnote">この端末の内容をコピーして claude.ai版を開きます。開いた画面の枠を長押しして「ペースト」を押すと合流します。</p></div></div>
+ <div class="systep"><b>2</b><div><button type="button" id="syGet">claude.ai版から受け取る</button><p class="dnote">claude.ai版の合流後の画面で「コピー」を押してから、ここに戻って押します（「ペースト」の確認が出たら許可）。</p></div></div>
+ <textarea id="sypaste" class="ta" placeholder="うまく受け取れないときは、ここを長押しして「ペースト」" hidden></textarea>
+ <p id="symsg" class="fmsg" role="status"></p>
+ <div class="acts"><span class="sp"></span><button type="button" id="syclose">閉じる</button></div>
+</div></dialog>
+<dialog id="qmdlg"><div>
+ <h2>オフライン版の内容を合流</h2>
+ <p class="dnote" id="qminfo">下の枠を長押しして「ペースト」を押すと、すぐに合流します（上書きではありません）。</p>
+ <textarea id="qmpaste" class="ta" placeholder="ここを長押し →「ペースト」"></textarea>
+ <div id="qmdone" hidden><p class="dnote" id="qmres"></p><p class="dnote">オフライン版にもこの内容を戻すときは、コピーしてからオフライン版の「同期」→「2 claude.ai版から受け取る」を押します。</p><button type="button" id="qmcopy" class="pri">合流後の内容をコピー</button></div>
+ <p id="qmmsg" class="fmsg" role="status"></p>
+ <div class="acts"><span class="sp"></span><button type="button" id="qmclose">閉じる</button></div>
 </div></dialog>
 <div id="toast" role="status" hidden></div>
 <button id="fab" aria-label="ペンと消しゴムを切り替え">消しゴムにする</button>
@@ -501,7 +542,7 @@ function mergeData(o){const r={add:0,upd:0,del:0},tomb=Object.assign({},state.to
  for(const wk in (o.ink||{})){if(!/^\d{4}-\d{2}-\d{2}$/.test(wk)||!Array.isArray(o.ink[wk]))continue;const it=(o.it&&+o.it[wk])||0;
   if(!ink[wk]||!ink[wk].length||it>(inkT[wk]||0)){ink[wk]=migInk(o.ink[wk],o.h0);inkT[wk]=it||Date.now();dirtyInk.add(wk);r.ink=(r.ink||0)+1}}
  return r}
-function changed(board,inkWk){touched=true;seeded=false;$('#sample').hidden=true;const now=Date.now();if(board){trackChanges();dirtyBoard=true;boardT=now}if(inkWk){dirtyInk.add(inkWk);inkT[inkWk]=now}lsSave();setStatus('保存中…');clearTimeout(saveT);saveT=setTimeout(flush,600)}
+function changed(board,inkWk){setTimeout(updSync,0);touched=true;seeded=false;$('#sample').hidden=true;const now=Date.now();if(board){trackChanges();dirtyBoard=true;boardT=now}if(inkWk){dirtyInk.add(inkWk);inkT[inkWk]=now}lsSave();setStatus('保存中…');clearTimeout(saveT);saveT=setTimeout(flush,600)}
 let saving=false,retried=0,deferredSince=0;
 const plain=o=>JSON.parse(JSON.stringify(o));
 async function flush(){
@@ -712,7 +753,7 @@ window.addEventListener('pointermove',e=>{
  if(rz&&e.pointerId===rz.pid){rz.len=clamp(rz.len0+Math.round((e.clientY-rz.y0)/RH),1,ROWS-rz.n.slot);if(isLeave(rz.n))rz.len=clamp(Math.round(rz.len/2)*2,2,ROWS-rz.n.slot);rz.el.style.height=rz.len*RH-2+'px';rz.el.classList.toggle('s1',rz.len<2);rz.el.querySelector('em').textContent=durLabel(rz.len*30);return}
  if(!drag||e.pointerId!==drag.pid)return;
  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.moved=true;
-  ghost=drag.el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=drag.w+'px';ghost.style.height=drag.h+'px';document.body.appendChild(ghost);if(!drag.stack){drag.el.classList.add('lifted');$('#zones').hidden=false;$('#toast').hidden=true}}
+  ghost=drag.el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=drag.w+'px';ghost.style.height=drag.h+'px';document.body.appendChild(ghost);document.body.classList.remove('peek');if(!drag.stack){drag.el.classList.add('lifted');$('#zones').hidden=false;$('#toast').hidden=true}}
  ghost.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) rotate(-2deg)`;
  const z=drag.stack?null:zoneAt(e.clientX,e.clientY);document.querySelectorAll('.zone').forEach(x=>x.classList.toggle('on',x.dataset.z===z));
  const len=(+drag.item.dur||30)/30,t=z?null:target(e.clientX,e.clientY,len),p=pv();
@@ -1059,15 +1100,52 @@ $('#dmerge').onclick=()=>{let o;try{o=JSON.parse($('#dpaste').value)}catch(e){$(
  snap();const r=mergeData(o);resetSig();[...dirtyInk].forEach(k=>changed(false,k));changed(true);seeded=false;$('#ddlg').close();render();
  toast(`合流しました（追加${r.add}・更新${r.upd}・削除${r.del}${r.ink?`・手書き${r.ink}週`:''}）。`)};
 
+/* ==== semi-automatic sync between the offline edition and the claude.ai edition ====
+   claude.ai pages cannot reach other sites, so data moves by clipboard: offline → copy + open claude.ai#merge → paste merges;
+   claude.ai → copy merged result → offline "受け取る" reads the clipboard and merges. */
+const syncedAt=()=>{try{return +localStorage.getItem(LS+'-synced')||0}catch(e){return 0}};
+const markSynced=()=>{try{localStorage.setItem(LS+'-synced',String(Date.now()))}catch(e){}updSync()};
+const unsynced=()=>{const t=syncedAt();return boardT>t||Object.values(inkT||{}).some(x=>+x>t)};
+let sbHide=false;
+function updSync(){if(!OFFLINE){$('#syncBar').hidden=true;return}$('#syncBtn').hidden=false;$('#syncBar').hidden=sbHide||navigator.onLine===false||!unsynced()||seeded}
+function doMerge(text,where){let o;try{o=JSON.parse(String(text||'').trim())}catch(e){return{err:'コピーした内容を読み取れませんでした。もう一度コピーしてからやり直してください。'}}
+ if(!o||o.app!=='fusen-board'||!Array.isArray(o.notes))return{err:'付箋ボードのデータではないようです。'};
+ snap();const r=mergeData(o);resetSig();[...dirtyInk].forEach(k=>changed(false,k));changed(true);seeded=false;render();
+ return{r,msg:`合流しました（追加${r.add}・更新${r.upd}・削除${r.del}${r.ink?`・手書き${r.ink}週`:''}）。「元に戻す」で取り消せます。`}}
+/* offline side */
+$('#syncBtn').onclick=$('#sbGo').onclick=()=>{$('#symsg').textContent='';$('#sypaste').hidden=true;$('#sypaste').value='';$('#sydlg').showModal()};
+$('#sbLater').onclick=()=>{sbHide=true;updSync()};
+$('#syclose').onclick=()=>$('#sydlg').close();
+$('#syGo').addEventListener('click',()=>{const t=exportJSON();try{navigator.clipboard.writeText(t).then(()=>{markExport();markSynced();$('#symsg').textContent='コピーしました。開いた claude.ai版で枠を長押し→「ペースト」してください。'}).catch(()=>{$('#symsg').textContent='自動でコピーできませんでした。「データ」→「データをコピー」を使ってください。'})}catch(e){}});
+$('#syGet').onclick=async()=>{const m=$('#symsg');try{const t=await navigator.clipboard.readText();const x=doMerge(t);if(x.err){m.textContent=x.err;$('#sypaste').hidden=false;return}markSynced();$('#sydlg').close();toast(x.msg)}
+ catch(e){m.textContent='クリップボードを読めませんでした。下の枠を長押しして「ペースト」してください。';$('#sypaste').hidden=false;$('#sypaste').focus()}};
+$('#sypaste').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData)?.getData('text');if(!t)return;e.preventDefault();const x=doMerge(t);if(x.err){$('#symsg').textContent=x.err;return}markSynced();$('#sydlg').close();toast(x.msg)});
+window.addEventListener('online',()=>{sbHide=false;updSync()});window.addEventListener('offline',updSync);
+/* claude.ai side: quick merge dialog (opened by the link from the offline edition, or from the data dialog) */
+function openQM(){$('#qmpaste').value='';$('#qmpaste').hidden=false;$('#qmdone').hidden=true;$('#qmmsg').textContent='';$('#qminfo').hidden=false;$('#qmdlg').showModal()}
+function qmDo(t){const x=doMerge(t);if(x.err){$('#qmmsg').textContent=x.err;return}$('#qmpaste').hidden=true;$('#qminfo').hidden=true;$('#qmres').textContent=x.msg;$('#qmdone').hidden=false;$('#qmmsg').textContent=''}
+$('#qmpaste').addEventListener('paste',e=>{const t=(e.clipboardData||window.clipboardData)?.getData('text');if(!t)return;e.preventDefault();qmDo(t)});
+$('#qmpaste').addEventListener('input',e=>{const v=e.target.value.trim();if(v.startsWith('{')&&v.endsWith('}'))qmDo(v)});
+$('#qmcopy').onclick=async()=>{try{await navigator.clipboard.writeText(exportJSON());$('#qmmsg').textContent='コピーしました。オフライン版の「同期」→「2 claude.ai版から受け取る」を押してください。'}catch(e){$('#qmmsg').textContent='自動でコピーできませんでした。「データ」→「データをコピー」を使ってください。'}};
+$('#qmclose').onclick=()=>$('#qmdlg').close();
+/* compact (folded) view */
+let compact=false;try{compact=localStorage.getItem(LS+'-compact')==='1'}catch(e){}
+function setCompact(v){compact=v;document.body.classList.toggle('compact',v);document.body.classList.remove('peek');try{localStorage.setItem(LS+'-compact',v?'1':'0')}catch(e){}render()}
+$('#cmpBtn').onclick=()=>{setCompact(true);toast('右上の「メニュー」で元に戻せます。付箋は左端の「付箋」から出せます。')};
+$('#expBtn').onclick=()=>setCompact(false);
+$('#trayTab').onclick=()=>document.body.classList.add('peek');
+document.addEventListener('pointerdown',e=>{if(document.body.classList.contains('peek')&&!e.target.closest('.tray,#trayTab,dialog,#qmenu'))document.body.classList.remove('peek')},true);
 /* start */
 try{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('standalone')}catch(e){}
 if(!lsLoad())seed();
 resetSig();
-document.body.dataset.mode=mode;$('#modeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+document.body.classList.toggle('compact',compact);document.body.dataset.mode=mode;$('#modeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
 $('#sample').hidden=!seeded;
 render();
 sched.scrollTop=workOn?0:Math.max(0,(new Date().getHours()-1-H0)*2*RH);
 setInterval(()=>{if(!drag&&!rz&&!st)render()},60000);
+updSync();
+if(!OFFLINE&&location.hash==='#merge'){setTimeout(openQM,600);try{location.hash=''}catch(e){}}
 idbOpen().then(async d=>{if(!d)return;const p=await idb('kv','readonly',o=>o.get('main'));
  if(p&&Array.isArray(p.notes)&&!touched&&((+p.t||0)>boardT||seeded)&&p.notes.length){applyData(p);resetSig();boardT=+p.t||Date.now();inkT=p.it||{};seeded=false;$('#sample').hidden=true;lsSave();render();toast('バックアップから付箋を復元しました。')}
  else if(!seeded)idbSave();
@@ -1075,7 +1153,7 @@ idbOpen().then(async d=>{if(!d)return;const p=await idb('kv','readonly',o=>o.get
 /* offline edition: everything stays on this device */
 setStatus('この端末に保存');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v11');
+const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v12');
  setStatus(ok?'この端末に保存・オフライン準備OK':'この端末に保存・オフライン準備中（ネットありで一度閉じて開き直してください）')}catch(e){setStatus('この端末に保存・このブラウザはオフライン非対応')}};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offState,1500)).catch(()=>setStatus('この端末に保存・このブラウザはオフライン非対応')));
  navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(offState,500))}
