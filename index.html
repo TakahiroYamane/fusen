@@ -28,7 +28,7 @@ button:disabled{opacity:.4}
 button:focus-visible,input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
 .pri{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-weight:700}
 /* keep controls clear of the iPad status bar / app top bar (translucent bars blur what is under them) */
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:calc(10px + env(safe-area-inset-top)) max(2vw,12px,env(safe-area-inset-right)) 10px max(2vw,12px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--bg)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:max(10px,calc(env(safe-area-inset-top)*2 + 6px)) max(2vw,12px,env(safe-area-inset-right)) 10px max(2vw,12px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--bg)}
 main{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
 h1{font-size:18px;margin:0 6px 0 0}
 .wknav{display:flex;align-items:center;gap:4px}
@@ -212,7 +212,15 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  .tray p{display:none}
  .empty{flex:1}
 }
-@media (max-width:600px){h1{display:none}#wk{min-width:0}.dh span{display:none}}
+@media (max-width:600px){h1{display:none}#wk{min-width:0}.dh span{display:none}
+ /* phone: compact header, readable tray notes */
+ .bar{gap:6px}.bar button{min-height:40px;padding:0 10px;white-space:nowrap}.seg button{min-height:34px}
+ #status{flex-basis:100%;margin-left:0;font-size:12px}
+ .tray{max-height:34dvh;overflow:auto}
+ .tray .note{width:168px}
+ .tray .note .tx,.note.stack .tx{padding-right:0;margin-top:18px}
+ .stacks:empty::before{content:"「＋ 束を作る」で、よく使う付箋を登録できます。"}
+}
 @media (prefers-reduced-motion:no-preference){.note{transition:box-shadow .15s}}
 </style>
 </head>
@@ -268,9 +276,9 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  <h3 class="dh3">自動バックアップ（この端末・1日1つ・30日分）</h3>
  <div id="snaps" class="snaps"></div>
  <h3 class="dh3">読み込む</h3>
- <p class="dnote">コピーしたデータを下に貼り付けてください。今のデータは置き換わります（直後なら「元に戻す」で戻せます）。</p>
+ <p class="dnote">別の端末で「データをコピー」したものを貼り付けます。<b>合流</b>は両方の変更を残し、同じ付箋は新しく直した方を使います（消した付箋は消えたまま）。<b>置き換え</b>は今の内容を貼り付けた内容に丸ごと入れ替えます。どちらも直後なら「元に戻す」で戻せます。</p>
  <textarea id="dpaste" class="ta" placeholder="ここに貼り付け"></textarea>
- <div class="acts" style="margin-top:8px"><label class="filebtn"><input type="file" id="dload" accept=".json,application/json,text/plain">ファイルから</label><span class="sp"></span><button type="button" id="dclose">閉じる</button><button type="button" id="dimport" class="pri">読み込んで置き換える</button></div>
+ <div class="acts" style="margin-top:8px"><label class="filebtn"><input type="file" id="dload" accept=".json,application/json,text/plain">ファイルから</label><span class="sp"></span><button type="button" id="dclose">閉じる</button><button type="button" id="dimport">置き換える</button><button type="button" id="dmerge" class="pri">合流して読み込む</button></div>
  <p id="dmsg" class="fmsg" role="status"></p>
 </div></dialog>
 <div id="qmenu" role="menu" hidden></div>
@@ -308,7 +316,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gid=()=>Math.random().toString(36).slice(2,10);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let state={notes:[],projects:[],stacks:[]},mode='plan',selPj=null,trayPj='all';
+let state={notes:[],projects:[],stacks:[],tomb:{}},mode='plan',selPj=null,trayPj='all';
 try{if(localStorage.getItem(LS+'-mode')==='proj')mode='proj'}catch(e){}
 const PCOL=['#1c4fd8','#d6336c','#0c8599','#e8590c','#7048e8','#2b8a3e'];
 const pjOf=id=>state.projects.find(p=>p.id===id);ink={},tool='move',pen=PENS[0],db=null,uid=null,hist=[],dirtyBoard=false,dirtyInk=new Set(),inkLoaded=new Set(),penSeen=false,touched=false,seeded=false,lastDrag=0;
@@ -318,7 +326,7 @@ const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const dow=d=>(d.getDay()+6)%7;
 const dayDiff=(a,b)=>Math.round((b-a)/864e5);
 let wStart=today0(),dDate=today0(),view='week'; /* week view opens on today and shows the next 7 days */
-try{if(localStorage.getItem(LS+'-view')==='day')view='day'}catch(e){}
+try{const v=localStorage.getItem(LS+'-view');if(v==='day'||(!v&&innerWidth<700))view='day'}catch(e){if(innerWidth<700)view='day'} /* phones open on the day view */
 const wkKey=(d=monday(new Date()))=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const keyOf=d=>wkKey(monday(d));
 const keyDate=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
@@ -343,14 +351,14 @@ let boardT=0,inkT={};
 function shiftP(p,dy){const a=String(p).split(' ');for(let i=1;i<a.length;i+=2)a[i]=String(+a[i]+dy);return a.join(' ')}
 function migNotes(notes,h){const ds=((+h||6)-H0)*2;if(ds)notes.forEach(n=>{if(n.wk&&n.slot!=null)n.slot=clamp(+n.slot+ds,0,ROWS-(+n.dur||30)/30)});return notes}
 function migInk(arr,h){const dy=((+h||6)-H0)*2*RH;return dy?arr.map(s=>Object.assign({},s,{p:shiftP(s.p,dy)})):arr}
-function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.notes)){state.notes=migNotes(j.notes,j.h0);state.projects=Array.isArray(j.projects)?j.projects:[];state.stacks=Array.isArray(j.stacks)?j.stacks:[];ink=j.ink||{};for(const k in ink)ink[k]=migInk(ink[k]||[],j.h0);boardT=+j.t||0;inkT=j.it||{};return true}}catch(e){}return false}
+function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.notes)){state.notes=migNotes(j.notes,j.h0);state.projects=Array.isArray(j.projects)?j.projects:[];state.stacks=Array.isArray(j.stacks)?j.stacks:[];state.tomb=j.tomb&&typeof j.tomb==='object'?j.tomb:{};ink=j.ink||{};for(const k in ink)ink[k]=migInk(ink[k]||[],j.h0);boardT=+j.t||0;inkT=j.it||{};return true}}catch(e){}return false}
 let lsOK=true;
 /* ==== DATA SAFETY (keep across every future revision) ====
    - The storage key LS ('fusen-week-v1') and the IndexedDB name 'fusen-board' must never change.
    - Old saved data must always load: add migrations, never drop fields you do not understand.
    - Every save goes to localStorage AND IndexedDB; one daily snapshot is kept for 30 days. */
 const OFFLINE=true;
-const payload=()=>({app:'fusen-board',v:2,h0:H0,t:boardT,it:inkT,notes:state.notes,projects:state.projects,stacks:state.stacks,ink});
+const payload=()=>({app:'fusen-board',v:3,h0:H0,t:boardT,it:inkT,notes:state.notes,projects:state.projects,stacks:state.stacks,tomb:state.tomb,ink});
 const IDB={db:null};
 function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('fusen-board',1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('snaps'))d.createObjectStore('snaps')};q.onsuccess=()=>{IDB.db=q.result;r(IDB.db)};q.onerror=()=>r(null);q.onblocked=()=>r(null)}catch(e){r(null)}})}
 function idb(store,mode,fn){return new Promise(r=>{if(!IDB.db)return r(null);try{const tx=IDB.db.transaction(store,mode);const q=fn(tx.objectStore(store));tx.oncomplete=()=>r(q?q.result:null);tx.onerror=tx.onabort=()=>r(null)}catch(e){r(null)}})}
@@ -359,8 +367,8 @@ function idbSave(){clearTimeout(idbT);idbT=setTimeout(async()=>{if(!IDB.db)retur
  await idb('kv','readwrite',o=>o.put(p,'main'));await idb('snaps','readwrite',o=>o.put(p,day));
  const keys=(await idb('snaps','readonly',o=>o.getAllKeys()))||[];const old=keys.sort().slice(0,Math.max(0,keys.length-30));
  if(old.length)await idb('snaps','readwrite',o=>{old.forEach(k=>o.delete(k));return null})},400)}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({notes:state.notes,projects:state.projects,stacks:state.stacks,ink,t:boardT,it:inkT,h0:H0}));lsOK=true}catch(e){lsOK=false}idbSave()}
-function applyData(o){state.notes=migNotes(Array.isArray(o.notes)?o.notes:[],o.h0);state.projects=Array.isArray(o.projects)?o.projects:[];state.stacks=Array.isArray(o.stacks)?o.stacks:[];
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({notes:state.notes,projects:state.projects,stacks:state.stacks,tomb:state.tomb,ink,t:boardT,it:inkT,h0:H0}));lsOK=true}catch(e){lsOK=false}idbSave()}
+function applyData(o){state.notes=migNotes(Array.isArray(o.notes)?o.notes:[],o.h0);state.projects=Array.isArray(o.projects)?o.projects:[];state.stacks=Array.isArray(o.stacks)?o.stacks:[];state.tomb=o.tomb&&typeof o.tomb==='object'?o.tomb:{};
  const ni={};for(const k in (o.ink||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o.ink[k]))ni[k]=migInk(o.ink[k],o.h0);ink=ni}
 const setStatus=t=>$('#status').textContent=t;
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
@@ -369,14 +377,37 @@ const col=()=>db.collection('data/users/'+uid);
 const val=r=>{if(!r||r.exists===false)return null;let d=null;if(r.notes||r.strokes)d=r;else if(typeof r.data==='function')d=r.data();else if(r.data&&typeof r.data==='object')d=r.data;return d?JSON.parse(JSON.stringify(d)):null};
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),ms))]);
 let saveT;
-function changed(board,inkWk){touched=true;seeded=false;$('#sample').hidden=true;const now=Date.now();if(board){dirtyBoard=true;boardT=now}if(inkWk){dirtyInk.add(inkWk);inkT[inkWk]=now}lsSave();setStatus('保存中…');clearTimeout(saveT);saveT=setTimeout(flush,600)}
+/* per-item change stamps (u) and deletion records (tomb) so two devices can be merged safely */
+let lastSig=new Map();
+const SYNC_KINDS=['notes','projects','stacks'];
+const sigOf=o=>{const c=Object.assign({},o);delete c.u;return JSON.stringify(c)};
+function resetSig(){lastSig=new Map();for(const k of SYNC_KINDS)for(const it of state[k]||[])if(it&&it.id)lastSig.set(k+':'+it.id,sigOf(it))}
+function trackChanges(){const now=Date.now(),seen=new Map();if(!state.tomb||typeof state.tomb!=='object')state.tomb={};
+ for(const k of SYNC_KINDS)for(const it of state[k]||[]){if(!it||!it.id)continue;const key=k+':'+it.id,sg=sigOf(it);if(lastSig.get(key)!==sg)it.u=now;seen.set(key,sg)}
+ for(const key of lastSig.keys())if(!seen.has(key))state.tomb[key]=now;
+ const lim=now-180*864e5;for(const key in state.tomb)if(state.tomb[key]<lim)delete state.tomb[key];
+ lastSig=seen}
+function mergeData(o){const r={add:0,upd:0,del:0},tomb=Object.assign({},state.tomb||{});
+ for(const key in (o.tomb||{}))tomb[key]=Math.max(tomb[key]||0,+o.tomb[key]||0);
+ const inc={notes:migNotes(Array.isArray(o.notes)?o.notes:[],o.h0),projects:Array.isArray(o.projects)?o.projects:[],stacks:Array.isArray(o.stacks)?o.stacks:[]};
+ for(const k of SYNC_KINDS){const map=new Map((state[k]||[]).filter(x=>x&&x.id).map(x=>[x.id,x]));
+  for(const it of inc[k]){if(!it||!it.id)continue;const cur=map.get(it.id),t=tomb[k+':'+it.id]||0;
+   if(!cur){if(!t||(+it.u||0)>t){map.set(it.id,it);r.add++}}
+   else if((+it.u||0)>(+cur.u||0)){map.set(it.id,it);r.upd++}}
+  for(const [id,x] of map){const t=tomb[k+':'+id];if(t&&(+x.u||0)<t){map.delete(id);r.del++}}
+  state[k]=[...map.values()]}
+ state.tomb=tomb;
+ for(const wk in (o.ink||{})){if(!/^\d{4}-\d{2}-\d{2}$/.test(wk)||!Array.isArray(o.ink[wk]))continue;const it=(o.it&&+o.it[wk])||0;
+  if(!ink[wk]||!ink[wk].length||it>(inkT[wk]||0)){ink[wk]=migInk(o.ink[wk],o.h0);inkT[wk]=it||Date.now();dirtyInk.add(wk);r.ink=(r.ink||0)+1}}
+ return r}
+function changed(board,inkWk){touched=true;seeded=false;$('#sample').hidden=true;const now=Date.now();if(board){trackChanges();dirtyBoard=true;boardT=now}if(inkWk){dirtyInk.add(inkWk);inkT[inkWk]=now}lsSave();setStatus('保存中…');clearTimeout(saveT);saveT=setTimeout(flush,600)}
 let saving=false,retried=0,deferredSince=0;
 const plain=o=>JSON.parse(JSON.stringify(o));
 async function flush(){
  if(saving||((st||ps||drag||rz)&&(!deferredSince||Date.now()-deferredSince<4000))){if(!saving&&!deferredSince)deferredSince=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,500);return}
  deferredSince=0;lsSave();if(!db){setStatus(lsOK?'この端末に保存済み':'保存先に接続できません');return}
  saving=true;
- try{if(dirtyBoard){dirtyBoard=false;try{await withTimeout(col().doc('board').set(plain({notes:state.notes,projects:state.projects,stacks:state.stacks,t:boardT,h0:H0})),15000)}catch(e){dirtyBoard=true;throw e}}
+ try{if(dirtyBoard){dirtyBoard=false;try{await withTimeout(col().doc('board').set(plain({notes:state.notes,projects:state.projects,stacks:state.stacks,tomb:state.tomb,t:boardT,h0:H0})),15000)}catch(e){dirtyBoard=true;throw e}}
   for(const k of [...dirtyInk]){dirtyInk.delete(k);try{await withTimeout(col().doc('ink-'+k).set(plain({strokes:ink[k]||[],t:inkT[k]||Date.now(),h0:H0})),15000)}catch(e){dirtyInk.add(k);throw e}}
   retried=0;setStatus('保存済み')}
  catch(e){const c=e&&e.code||'error';setStatus('保存できませんでした（'+c+'）・再試行します');
@@ -397,7 +428,7 @@ async function connect(){if(!(await waitClaude())){setStatus(lsOK?'この端末�
   const b=val(await withTimeout(col().doc('board').get(),10000));
   if(b&&Array.isArray(b.notes))migNotes(b.notes,b.h0);
   const dbT=b?(+b.t||1):0;
-  if(b&&Array.isArray(b.notes)&&!touched&&(seeded||dbT>=boardT)){state.notes=b.notes;state.projects=Array.isArray(b.projects)?b.projects:[];state.stacks=Array.isArray(b.stacks)?b.stacks:[];boardT=dbT;seeded=false;$('#sample').hidden=true;lsSave()}
+  if(b&&Array.isArray(b.notes)&&!touched&&(seeded||dbT>=boardT)){state.notes=b.notes;state.projects=Array.isArray(b.projects)?b.projects:[];state.stacks=Array.isArray(b.stacks)?b.stacks:[];state.tomb=b.tomb&&typeof b.tomb==='object'?b.tomb:{};boardT=dbT;resetSig();seeded=false;$('#sample').hidden=true;lsSave()}
   else if(!seeded||touched){dirtyBoard=true;boardT=boardT||Date.now();Object.keys(ink).forEach(k=>{dirtyInk.add(k);inkT[k]=inkT[k]||Date.now()})}
   await Promise.all(visWeeks().map(loadInk));clearTimeout(t);render();
   if(dirtyBoard||dirtyInk.size)flush();else setStatus('保存済み')
@@ -713,7 +744,7 @@ $('#f').addEventListener('submit',e=>{e.preventDefault();saveNote()});
 $('#ftx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#ftx').blur()}});
 
 /* data export / import */
-const exportJSON=()=>JSON.stringify({app:'fusen-board',v:1,h0:H0,t:Date.now(),notes:state.notes,projects:state.projects,stacks:state.stacks,ink});
+const exportJSON=()=>JSON.stringify({app:'fusen-board',v:3,h0:H0,t:Date.now(),it:inkT,notes:state.notes,projects:state.projects,stacks:state.stacks,tomb:state.tomb,ink});
 const markExport=()=>{try{localStorage.setItem(LS+'-exported',String(Date.now()))}catch(e){}};
 async function showSnaps(){const el=$('#snaps');if(!IDB.db){el.innerHTML='<p class="dnote">このブラウザでは自動バックアップを使えません。</p>';return}
  const keys=((await idb('snaps','readonly',o=>o.getAllKeys()))||[]).sort().reverse();
@@ -723,31 +754,36 @@ async function showSnaps(){const el=$('#snaps');if(!IDB.db){el.innerHTML='<p cla
 $('#snaps').addEventListener('click',async e=>{const b=e.target.closest('[data-snap]');if(!b)return;
  if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='もう一度押すと戻します';return}
  const p=await idb('snaps','readonly',o=>o.get(b.dataset.snap));if(!p){$('#dmsg').textContent='バックアップを読めませんでした。';return}
- snap();applyData(p);Object.keys(ink).forEach(k=>changed(false,k));changed(true);seeded=false;$('#ddlg').close();render();toast(b.dataset.snap.replace(/-/g,'/')+' の状態に戻しました。「元に戻す」で取り消せます。')});
+ snap();applyData(p);resetSig();Object.keys(ink).forEach(k=>changed(false,k));changed(true);seeded=false;$('#ddlg').close();render();toast(b.dataset.snap.replace(/-/g,'/')+' の状態に戻しました。「元に戻す」で取り消せます。')});
 $('#dataBtn').onclick=()=>{$('#dpaste').value='';let t='';try{const x=+localStorage.getItem(LS+'-exported');if(x)t='最後に書き出した日：'+new Date(x).toLocaleDateString('ja-JP')}catch(e){}$('#dmsg').textContent=t;showSnaps();$('#ddlg').showModal()};
 $('#dclose').onclick=()=>$('#ddlg').close();
 $('#dcopy').onclick=async()=>{const t=exportJSON();try{await navigator.clipboard.writeText(t);markExport();$('#dmsg').textContent='コピーしました。移したい先の「データ」画面で貼り付けてください。'}catch(e){$('#dpaste').value=t;$('#dpaste').select();$('#dmsg').textContent='自動でコピーできなかったので、下の文字を全部選んでコピーしてください。'}};
 $('#dfile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportJSON()],{type:'application/json'}));a.download='fusen-board-'+wkKey(today0())+'.json';document.body.appendChild(a);a.click();a.remove();markExport();$('#dmsg').textContent='ファイルを保存しました。'}catch(e){$('#dmsg').textContent='この画面ではファイル保存ができません。「データをコピー」を使ってください。'}};
-$('#dload').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(f){$('#dpaste').value=await f.text();$('#dmsg').textContent='読み込む準備ができました。「読み込んで置き換える」を押してください。'}});
+$('#dload').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(f){$('#dpaste').value=await f.text();$('#dmsg').textContent='読み込む準備ができました。「合流して読み込む」か「置き換える」を押してください。'}});
 $('#dimport').onclick=()=>{let o;try{o=JSON.parse($('#dpaste').value)}catch(e){$('#dmsg').textContent='データの形式が正しくありません。コピーした文字をそのまま貼り付けてください。';return}
  if(!o||o.app!=='fusen-board'||!Array.isArray(o.notes)){$('#dmsg').textContent='付箋ボードのデータではないようです。';return}
- snap();applyData(o);Object.keys(ink).forEach(k=>changed(false,k));changed(true);seeded=false;$('#ddlg').close();render();toast('データを読み込みました。')};
+ snap();applyData(o);resetSig();Object.keys(ink).forEach(k=>changed(false,k));changed(true);seeded=false;$('#ddlg').close();render();toast('データを置き換えました。')};
+$('#dmerge').onclick=()=>{let o;try{o=JSON.parse($('#dpaste').value)}catch(e){$('#dmsg').textContent='データの形式が正しくありません。コピーした文字をそのまま貼り付けてください。';return}
+ if(!o||o.app!=='fusen-board'||!Array.isArray(o.notes)){$('#dmsg').textContent='付箋ボードのデータではないようです。';return}
+ snap();const r=mergeData(o);resetSig();[...dirtyInk].forEach(k=>changed(false,k));changed(true);seeded=false;$('#ddlg').close();render();
+ toast(`合流しました（追加${r.add}・更新${r.upd}・削除${r.del}${r.ink?`・手書き${r.ink}週`:''}）。`)};
 
 /* start */
 if(!lsLoad())seed();
+resetSig();
 document.body.dataset.mode=mode;$('#modeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
 $('#sample').hidden=!seeded;
 render();
 sched.scrollTop=Math.max(0,(new Date().getHours()-1-H0)*2*RH);
 setInterval(()=>{if(!drag&&!rz&&!st)render()},60000);
 idbOpen().then(async d=>{if(!d)return;const p=await idb('kv','readonly',o=>o.get('main'));
- if(p&&Array.isArray(p.notes)&&!touched&&((+p.t||0)>boardT||seeded)&&p.notes.length){applyData(p);boardT=+p.t||Date.now();inkT=p.it||{};seeded=false;$('#sample').hidden=true;lsSave();render();toast('バックアップから付箋を復元しました。')}
+ if(p&&Array.isArray(p.notes)&&!touched&&((+p.t||0)>boardT||seeded)&&p.notes.length){applyData(p);resetSig();boardT=+p.t||Date.now();inkT=p.it||{};seeded=false;$('#sample').hidden=true;lsSave();render();toast('バックアップから付箋を復元しました。')}
  else if(!seeded)idbSave();
  if(OFFLINE&&!seeded&&state.notes.length){let x=0;try{x=+localStorage.getItem(LS+'-exported')||0}catch(e){}if(Date.now()-x>14*864e5)setTimeout(()=>toast('2週間以上ファイルに書き出していません。「データ」→「ファイルに保存」がおすすめです。'),2500)}});
 /* offline edition: everything stays on this device */
 setStatus('この端末に保存');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v8');
+const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v9');
  setStatus(ok?'この端末に保存・オフライン準備OK':'この端末に保存・オフライン準備中（ネットありで一度閉じて開き直してください）')}catch(e){setStatus('この端末に保存・このブラウザはオフライン非対応')}};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offState,1500)).catch(()=>setStatus('この端末に保存・このブラウザはオフライン非対応')));
  navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(offState,500))}
