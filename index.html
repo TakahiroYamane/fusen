@@ -124,6 +124,9 @@ legend{font-size:13px;color:var(--mute);margin-bottom:4px}
 .dh3{font-size:15px;margin:16px 0 8px}
 .filebtn{display:inline-grid;place-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;font-size:15px;cursor:pointer}
 .filebtn input{display:none}
+.snaps{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow:auto}
+.snaps div{display:flex;align-items:center;gap:10px;font-size:14px}.snaps div span{flex:1}
+.snaps button{min-height:36px;font-size:13px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5);max-width:90vw}
 #toast[hidden]{display:none}
 #fmsg,.fmsg{margin:8px 0 0;font-size:13px;color:#d6336c;min-height:1em}
@@ -231,6 +234,8 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  <p class="dnote">別の端末やオフライン版へ、付箋・プロジェクト・手書きをまとめて移せます。</p>
  <h3 class="dh3">書き出す</h3>
  <div class="acts"><button type="button" id="dcopy" class="pri">データをコピー</button><button type="button" id="dfile">ファイルに保存</button></div>
+ <h3 class="dh3">自動バックアップ（この端末・1日1つ・30日分）</h3>
+ <div id="snaps" class="snaps"></div>
  <h3 class="dh3">読み込む</h3>
  <p class="dnote">コピーしたデータを下に貼り付けてください。今のデータは置き換わります（直後なら「元に戻す」で戻せます）。</p>
  <textarea id="dpaste" class="ta" placeholder="ここに貼り付け"></textarea>
@@ -298,7 +303,23 @@ function migNotes(notes,h){const ds=((+h||6)-H0)*2;if(ds)notes.forEach(n=>{if(n.
 function migInk(arr,h){const dy=((+h||6)-H0)*2*RH;return dy?arr.map(s=>Object.assign({},s,{p:shiftP(s.p,dy)})):arr}
 function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.notes)){state.notes=migNotes(j.notes,j.h0);state.projects=Array.isArray(j.projects)?j.projects:[];ink=j.ink||{};for(const k in ink)ink[k]=migInk(ink[k]||[],j.h0);boardT=+j.t||0;inkT=j.it||{};return true}}catch(e){}return false}
 let lsOK=true;
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({notes:state.notes,projects:state.projects,ink,t:boardT,it:inkT,h0:H0}));lsOK=true}catch(e){lsOK=false}}
+/* ==== DATA SAFETY (keep across every future revision) ====
+   - The storage key LS ('fusen-week-v1') and the IndexedDB name 'fusen-board' must never change.
+   - Old saved data must always load: add migrations, never drop fields you do not understand.
+   - Every save goes to localStorage AND IndexedDB; one daily snapshot is kept for 30 days. */
+const OFFLINE=true;
+const payload=()=>({app:'fusen-board',v:2,h0:H0,t:boardT,it:inkT,notes:state.notes,projects:state.projects,ink});
+const IDB={db:null};
+function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('fusen-board',1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('snaps'))d.createObjectStore('snaps')};q.onsuccess=()=>{IDB.db=q.result;r(IDB.db)};q.onerror=()=>r(null);q.onblocked=()=>r(null)}catch(e){r(null)}})}
+function idb(store,mode,fn){return new Promise(r=>{if(!IDB.db)return r(null);try{const tx=IDB.db.transaction(store,mode);const q=fn(tx.objectStore(store));tx.oncomplete=()=>r(q?q.result:null);tx.onerror=tx.onabort=()=>r(null)}catch(e){r(null)}})}
+let idbT=null;
+function idbSave(){clearTimeout(idbT);idbT=setTimeout(async()=>{if(!IDB.db)return;const p=JSON.parse(JSON.stringify(payload())),day=wkKey(today0());
+ await idb('kv','readwrite',o=>o.put(p,'main'));await idb('snaps','readwrite',o=>o.put(p,day));
+ const keys=(await idb('snaps','readonly',o=>o.getAllKeys()))||[];const old=keys.sort().slice(0,Math.max(0,keys.length-30));
+ if(old.length)await idb('snaps','readwrite',o=>{old.forEach(k=>o.delete(k));return null})},400)}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({notes:state.notes,projects:state.projects,ink,t:boardT,it:inkT,h0:H0}));lsOK=true}catch(e){lsOK=false}idbSave()}
+function applyData(o){state.notes=migNotes(Array.isArray(o.notes)?o.notes:[],o.h0);state.projects=Array.isArray(o.projects)?o.projects:[];
+ const ni={};for(const k in (o.ink||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o.ink[k]))ni[k]=migInk(o.ink[k],o.h0);ink=ni}
 const setStatus=t=>$('#status').textContent=t;
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
 const col=()=>db.collection('data/users/'+uid);
@@ -580,16 +601,24 @@ $('#ftx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.p
 
 /* data export / import */
 const exportJSON=()=>JSON.stringify({app:'fusen-board',v:1,h0:H0,t:Date.now(),notes:state.notes,projects:state.projects,ink});
-$('#dataBtn').onclick=()=>{$('#dpaste').value='';$('#dmsg').textContent='';$('#ddlg').showModal()};
+const markExport=()=>{try{localStorage.setItem(LS+'-exported',String(Date.now()))}catch(e){}};
+async function showSnaps(){const el=$('#snaps');if(!IDB.db){el.innerHTML='<p class="dnote">このブラウザでは自動バックアップを使えません。</p>';return}
+ const keys=((await idb('snaps','readonly',o=>o.getAllKeys()))||[]).sort().reverse();
+ if(!keys.length){el.innerHTML='<p class="dnote">まだありません（付箋を変更すると今日の分が作られます）。</p>';return}
+ const rows=[];for(const k of keys){const p=await idb('snaps','readonly',o=>o.get(k));const n=p&&Array.isArray(p.notes)?p.notes.length:0;rows.push(`<div><span>${esc(k.replace(/-/g,'/'))}　付箋${n}枚</span><button type="button" data-snap="${esc(k)}">この日に戻す</button></div>`)}
+ el.innerHTML=rows.join('')}
+$('#snaps').addEventListener('click',async e=>{const b=e.target.closest('[data-snap]');if(!b)return;
+ if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='もう一度押すと戻します';return}
+ const p=await idb('snaps','readonly',o=>o.get(b.dataset.snap));if(!p){$('#dmsg').textContent='バックアップを読めませんでした。';return}
+ snap();applyData(p);Object.keys(ink).forEach(k=>changed(false,k));changed(true);seeded=false;$('#ddlg').close();render();toast(b.dataset.snap.replace(/-/g,'/')+' の状態に戻しました。「元に戻す」で取り消せます。')});
+$('#dataBtn').onclick=()=>{$('#dpaste').value='';let t='';try{const x=+localStorage.getItem(LS+'-exported');if(x)t='最後に書き出した日：'+new Date(x).toLocaleDateString('ja-JP')}catch(e){}$('#dmsg').textContent=t;showSnaps();$('#ddlg').showModal()};
 $('#dclose').onclick=()=>$('#ddlg').close();
-$('#dcopy').onclick=async()=>{const t=exportJSON();try{await navigator.clipboard.writeText(t);$('#dmsg').textContent='コピーしました。移したい先の「データ」画面で貼り付けてください。'}catch(e){$('#dpaste').value=t;$('#dpaste').select();$('#dmsg').textContent='自動でコピーできなかったので、下の文字を全部選んでコピーしてください。'}};
-$('#dfile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportJSON()],{type:'application/json'}));a.download='fusen-board-'+wkKey(today0())+'.json';document.body.appendChild(a);a.click();a.remove();$('#dmsg').textContent='ファイルを保存しました。'}catch(e){$('#dmsg').textContent='この画面ではファイル保存ができません。「データをコピー」を使ってください。'}};
+$('#dcopy').onclick=async()=>{const t=exportJSON();try{await navigator.clipboard.writeText(t);markExport();$('#dmsg').textContent='コピーしました。移したい先の「データ」画面で貼り付けてください。'}catch(e){$('#dpaste').value=t;$('#dpaste').select();$('#dmsg').textContent='自動でコピーできなかったので、下の文字を全部選んでコピーしてください。'}};
+$('#dfile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportJSON()],{type:'application/json'}));a.download='fusen-board-'+wkKey(today0())+'.json';document.body.appendChild(a);a.click();a.remove();markExport();$('#dmsg').textContent='ファイルを保存しました。'}catch(e){$('#dmsg').textContent='この画面ではファイル保存ができません。「データをコピー」を使ってください。'}};
 $('#dload').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(f){$('#dpaste').value=await f.text();$('#dmsg').textContent='読み込む準備ができました。「読み込んで置き換える」を押してください。'}});
 $('#dimport').onclick=()=>{let o;try{o=JSON.parse($('#dpaste').value)}catch(e){$('#dmsg').textContent='データの形式が正しくありません。コピーした文字をそのまま貼り付けてください。';return}
  if(!o||o.app!=='fusen-board'||!Array.isArray(o.notes)){$('#dmsg').textContent='付箋ボードのデータではないようです。';return}
- snap();state.notes=migNotes(o.notes,o.h0);state.projects=Array.isArray(o.projects)?o.projects:[];
- const ni={};for(const k in (o.ink||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o.ink[k]))ni[k]=migInk(o.ink[k],o.h0);
- ink=ni;Object.keys(ink).forEach(k=>changed(false,k));changed(true);seeded=false;$('#ddlg').close();render();toast('データを読み込みました。')};
+ snap();applyData(o);Object.keys(ink).forEach(k=>changed(false,k));changed(true);seeded=false;$('#ddlg').close();render();toast('データを読み込みました。')};
 
 /* start */
 if(!lsLoad())seed();
@@ -598,11 +627,14 @@ $('#sample').hidden=!seeded;
 render();
 sched.scrollTop=Math.max(0,(new Date().getHours()-1-H0)*2*RH);
 setInterval(()=>{if(!drag&&!rz&&!st)render()},60000);
+idbOpen().then(async d=>{if(!d)return;const p=await idb('kv','readonly',o=>o.get('main'));
+ if(p&&Array.isArray(p.notes)&&!touched&&((+p.t||0)>boardT||seeded)&&p.notes.length){applyData(p);boardT=+p.t||Date.now();inkT=p.it||{};seeded=false;$('#sample').hidden=true;lsSave();render();toast('バックアップから付箋を復元しました。')}
+ else if(!seeded)idbSave();
+ if(OFFLINE&&!seeded&&state.notes.length){let x=0;try{x=+localStorage.getItem(LS+'-exported')||0}catch(e){}if(Date.now()-x>14*864e5)setTimeout(()=>toast('2週間以上ファイルに書き出していません。「データ」→「ファイルに保存」がおすすめです。'),2500)}});
 /* offline edition: everything stays on this device */
 setStatus('この端末に保存');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-/* show whether this app can already start without a connection */
-const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v4');
+const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v5');
  setStatus(ok?'この端末に保存・オフライン準備OK':'この端末に保存・オフライン準備中（ネットありで一度閉じて開き直してください）')}catch(e){setStatus('この端末に保存・このブラウザはオフライン非対応')}};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offState,1500)).catch(()=>setStatus('この端末に保存・このブラウザはオフライン非対応')));
  navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(offState,500))}
