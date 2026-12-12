@@ -265,6 +265,9 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
 /* rough tasks dialog */
 .ropt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
 .ropt label.tf{margin:0}
+.ropt[hidden]{display:none}
+#rpv{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.tpair{display:flex;align-items:center;gap:6px}.tpair input{flex:1;min-width:0}
 .rrow .rbtn{grid-column:3;display:flex;gap:4px;justify-content:flex-end}
 .rrow .rbtn button{min-height:34px;font-size:13px;padding:0 6px}
 .srow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
@@ -366,6 +369,7 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
 <dialog id="rdlg"><div>
  <h2 id="rh">あらあら作る</h2>
  <p class="dnote" id="rinfo"></p>
+ <div class="ropt" id="rpv" hidden><label class="tf">仕事の日（夜など）<span class="tpair"><input type="time" id="rps1" step="1800" aria-label="仕事の日の開始">〜<input type="time" id="rpe1" step="1800" aria-label="仕事の日の終了"></span></label><label class="tf">休みの日<span class="tpair"><input type="time" id="rps2" step="1800" aria-label="休みの日の開始">〜<input type="time" id="rpe2" step="1800" aria-label="休みの日の終了"></span></label></div>
  <div class="ropt" id="ropt"><label class="tf" id="rrbL">余裕（締切の）<select id="rrb"><option value="1">前日までに</option><option value="2">2営業日前までに</option><option value="3">3営業日前までに</option><option value="5">5営業日前までに</option></select></label><label class="tf">1日の上限（このプロジェクト）<select id="rrc"><option value="0">上限なし</option><option value="60">1時間まで</option><option value="90">1.5時間まで</option><option value="120">2時間まで</option><option value="180">3時間まで</option><option value="240">4時間まで</option></select></label><label class="tf" id="rrmL">配り方<select id="rrm"><option value="even">均等にばらす</option><option value="back">締切側から詰める</option></select></label></div>
  <div class="rtop"><label class="tf">型<select id="rtpl"></select></label><button type="button" id="rfrom">型から作る</button></div>
  <div id="raiBox" hidden><label class="tf">業務内容（AIに渡す・プロジェクトのメモから）<textarea id="rmemo" class="ta" maxlength="1500"></textarea></label><div class="acts" style="margin:-4px 0 12px"><button type="button" id="rai">AIで作る</button><span class="dnote" style="margin:0">ネットにつながっているときだけ使えます</span></div></div>
@@ -461,13 +465,18 @@ const keyDate=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a
 try{workOn=localStorage.getItem(LS+'-work')==='1'}catch(e){}
 const toMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return m?Math.min(24*60,+m[1]*60+(+m[2])):null};
 const RB=[1,2,3,5],RC=[0,60,90,120,180,240];
-const normSettings=o=>{const d={ws:'08:30',we:'17:15',lb:'12:00',le:'13:00',wd:[0,1,2,3,4],rb:2,rc:120,rm:'even',u:0};if(!o||typeof o!=='object')return d;
+const normSettings=o=>{const d={ws:'08:30',we:'17:15',lb:'12:00',le:'13:00',wd:[0,1,2,3,4],rb:2,rc:120,rm:'even',ps1:'18:00',pe1:'22:00',ps2:'05:00',pe2:'22:00',u:0};if(!o||typeof o!=='object')return d;
  const ws=toMin(o.ws)!=null?o.ws:d.ws,we=toMin(o.we)!=null?o.we:d.we,wd=Array.isArray(o.wd)?o.wd.map(Number).filter(x=>x>=0&&x<=6):d.wd;
- const lb='lb' in o?(toMin(o.lb)!=null?o.lb:''):d.lb,le='le' in o?(toMin(o.le)!=null?o.le:''):d.le;const rb=RB.includes(+o.rb)?+o.rb:d.rb,rc=o.rc!=null&&RC.includes(+o.rc)?+o.rc:d.rc,rm=o.rm==='back'?'back':'even';return{ws,we,lb,le,wd,rb,rc,rm,u:+o.u||0}};
+ const lb='lb' in o?(toMin(o.lb)!=null?o.lb:''):d.lb,le='le' in o?(toMin(o.le)!=null?o.le:''):d.le;const rb=RB.includes(+o.rb)?+o.rb:d.rb,rc=o.rc!=null&&RC.includes(+o.rc)?+o.rc:d.rc,rm=o.rm==='back'?'back':'even';
+ const pv=k=>k in o?(toMin(o[k])!=null?o[k]:''):d[k];return{ws,we,lb,le,wd,rb,rc,rm,ps1:pv('ps1'),pe1:pv('pe1'),ps2:pv('ps2'),pe2:pv('pe2'),u:+o.u||0}};
 state.settings=normSettings(state.settings); /* fresh boards get every default (rb/rc/rm too) */
 /* working intervals of a day in minutes: [ws,lb] and [le,we] (lunch removed) */
 function workIv(){const ws=toMin(state.settings.ws),we=toMin(state.settings.we),lb=toMin(state.settings.lb),le=toMin(state.settings.le);
  if(ws==null||we==null||we<=ws)return[];if(lb!=null&&le!=null&&le>lb&&lb<we&&le>ws)return[[ws,Math.max(ws,lb)],[Math.min(we,le),we]].filter(x=>x[1]>x[0]);return[[ws,we]]}
+/* private time for rough plans of private projects: work days use ps1-pe1, other days ps2-pe2 ('' = none) */
+function privIv(d){const S=state.settings,w=workDays().includes(dow(d)),a=toMin(w?S.ps1:S.ps2),b=toMin(w?S.pe1:S.pe2);return a!=null&&b!=null&&b>a?[[a,b]]:[]}
+const hasPrivIv=()=>[0,1,2,3,4,5,6].some(i=>privIv(addD(today0(),i)).length);
+const canPlace=p=>!!p&&(p.cat==='p'?hasPrivIv():workIv().length>0);
 const isLeave=n=>n&&n.k==='leave';
 const workDays=()=>state.settings.wd;
 const isPriv=n=>!!n&&!isLeave(n)&&(n.cat?n.cat==='p':true); /* notes made before categories existed count as private (user's request) */
@@ -936,16 +945,17 @@ const normDur=d=>{d=+d||60;return DUR.reduce((a,b)=>Math.abs(b-d)<Math.abs(a-d)?
 const ymdDate=s=>{const a=String(s||'').split('-').map(Number);return a.length===3&&a.every(isFinite)?new Date(a[0],a[1]-1,a[2]):null};
 function buildOcc(){const occ=new Set();for(const n of state.notes){if(!n.wk||n.slot==null)continue;const k=addD(keyDate(n.wk),+n.day||0).toDateString(),s=+n.slot||0,l=(+n.dur||30)/30;for(let i=s;i<s+l;i++)occ.add(k+'|'+i)}return occ}
 /* start slots on day d where len free 30-min slots fit inside one working interval (lunch is never crossed) */
-function freeStarts(d,len,occ,fromMin){const k=d.toDateString(),out=[];
- for(const [a,b] of workIv()){const s0=Math.ceil((Math.max(a,fromMin)-H0*60)/30),s1=Math.floor((b-H0*60)/30)-len;
+function freeStarts(d,len,occ,fromMin,iv){const k=d.toDateString(),out=[];
+ for(const [a,b] of (iv||workIv())){const s0=Math.ceil((Math.max(a,fromMin)-H0*60)/30),s1=Math.floor((b-H0*60)/30)-len;
   for(let s=Math.max(0,s0);s<=s1&&s+len<=ROWS;s++){let ok=true;for(let i=s;i<s+len;i++)if(occ.has(k+'|'+i)){ok=false;break}if(ok)out.push(s)}}
  return out}
 /* rough plan: window = today .. the rb-th work day before the deadline; per-day cap rc (minutes of this project, counting its existing notes);
    'even' spreads tasks over the window (quota = total / days, raised to the cap if that leaves tasks out), 'back' packs from the window's end.
    Task order is always kept. A task longer than the quota/cap may sit alone on a day. */
-function planRough(rows,p){const res=rows.map(r=>({t:r.t,d:r.d,pos:null}));if(!p||p.cat==='p'||!workIv().length||!res.length)return res;
+function planRough(rows,p){const res=rows.map(r=>({t:r.t,d:r.d,pos:null}));if(!canPlace(p)||!res.length)return res;
+ const priv=p.cat==='p',ivOf=d=>priv?privIv(d):workIv();
  const S=state.settings,cap=+S.rc||0,t0=today0(),now=new Date(),nowM=now.getHours()*60+now.getMinutes()+1;
- const isWD=d=>workDays().includes(dow(d)),from=d=>d.getTime()===t0.getTime()?nowM:0,due=ymdDate(p.due);
+ const isWD=d=>priv?privIv(d).length>0:workDays().includes(dow(d)),from=d=>d.getTime()===t0.getTime()?nowM:0,due=ymdDate(p.due);
  const days=[];
  if(due){let c=due,b=0;while(b<(+S.rb||1)){c=addD(c,-1);if(isWD(c))b++}for(let d=t0;d<=c;d=addD(d,1))if(isWD(d))days.push(d)}
  else for(let k=0,d=t0;k<120;k++,d=addD(d,1))if(isWD(d))days.push(d);
@@ -957,35 +967,42 @@ function planRough(rows,p){const res=rows.map(r=>({t:r.t,d:r.d,pos:null}));if(!p
   const put=(r,d,s)=>{const len=r.d/30,k=d.toDateString();for(let i=s;i<s+len;i++)occ.add(k+'|'+i);used.set(k,(used.get(k)||0)+r.d);r.pos={wk:keyOf(d),day:dow(d),slot:s,date:d}};
   if(!back){let di=0,lim=0;
    for(const r of res){const len=r.d/30;let done=false;
-    for(;di<days.length;di++,lim=0){const d=days[di];if(!ok(d.toDateString(),r.d))continue;const ss=freeStarts(d,len,occ,from(d)).filter(s=>s>=lim);if(ss.length){put(r,d,ss[0]);lim=ss[0]+len;done=true;break}}
+    for(;di<days.length;di++,lim=0){const d=days[di];if(!ok(d.toDateString(),r.d))continue;const ss=freeStarts(d,len,occ,from(d),ivOf(d)).filter(s=>s>=lim);if(ss.length){put(r,d,ss[0]);lim=ss[0]+len;done=true;break}}
     if(!done)break}}
   else{let di=days.length-1,lim=Infinity;
    for(let i=res.length-1;i>=0;i--){const r=res[i],len=r.d/30;let done=false;
-    for(;di>=0;di--,lim=Infinity){const d=days[di];if(!ok(d.toDateString(),r.d))continue;const ss=freeStarts(d,len,occ,from(d)).filter(s=>s+len<=lim);if(ss.length){const s=ss[ss.length-1];put(r,d,s);lim=s;done=true;break}}
+    for(;di>=0;di--,lim=Infinity){const d=days[di];if(!ok(d.toDateString(),r.d))continue;const ss=freeStarts(d,len,occ,from(d),ivOf(d)).filter(s=>s+len<=lim);if(ss.length){const s=ss[ss.length-1];put(r,d,s);lim=s;done=true;break}}
     if(!done)break}}
   return res.every(r=>r.pos)};
  if(due&&S.rm!=='back'){const q=Math.min(qmax,Math.max(30,Math.ceil(T/days.length/30)*30));if(!run(q,false)&&q<qmax)run(qmax,false)}
  else run(qmax,!!due);
  return res}
 const posLabel=pos=>{const d=pos.date,m=pos.slot*30+H0*60;return `${d.getMonth()+1}/${d.getDate()}（${DN[dow(d)]}）${Math.floor(m/60)}:${m%60?'30':'00'}〜`};
-function roughInfo(p){if(p.cat==='p')return 'プライベートのプロジェクトなので、予定表には貼らずトレイに置きます。';
+function roughInfo(p){const due=ymdDate(p.due);
+ if(p.cat==='p'){if(!hasPrivIv())return 'プライベートの時間が設定されていないため、トレイに置きます（下で設定できます）。';
+  const S=state.settings,t=(a,b)=>toMin(a)!=null&&toMin(b)!=null&&toMin(b)>toMin(a)?`${a}〜${b}`:'なし',w=`プライベートの時間（仕事の日 ${t(S.ps1,S.pe1)}・休みの日 ${t(S.ps2,S.pe2)}）`;
+  return due?`締切 ${due.getMonth()+1}/${due.getDate()} に向けて、${w}の空き枠に貼ります。時間帯・余裕・1日の上限は下で変えられます（次回も同じ設定）。`:`締切がないので、今から${w}の空き枠に前から詰めます（時間帯と1日の上限は下で変更）。`}
  if(!workIv().length)return '仕事時間が設定されていないため、トレイに置きます。';
- const due=ymdDate(p.due),w=`仕事時間（${state.settings.ws}〜${state.settings.we}・昼休みを除く・${workDays().map(i=>DN[i]).join('')}）`;
+ const w=`仕事時間（${state.settings.ws}〜${state.settings.we}・昼休みを除く・${workDays().map(i=>DN[i]).join('')}）`;
  return due?`締切 ${due.getMonth()+1}/${due.getDate()} に向けて、${w}の空き枠に貼ります。下で余裕と1日の上限を変えられます（次回も同じ設定）。`:`締切がないので、今から${w}の空き枠に前から詰めます（1日の上限は下で変更）。`}
 function renderRough(){const plan=planRough(rgRows,rgP);
  $('#rlist').innerHTML=rgRows.length?rgRows.map((r,i)=>`<div class="rrow" data-i="${i}"><b>${i+1}</b><input class="rt" value="${esc(r.t)}" maxlength="60" aria-label="タスク名"><select class="rd" aria-label="所要時間">${DUR.map(m=>`<option value="${m}"${m===r.d?' selected':''}>${durLabel(m)}</option>`).join('')}</select><span class="rp"></span><span class="rbtn">${r.d>=60?'<button type="button" class="rs">分割</button>':''}<button type="button" class="rx">外す</button></span></div>`).join(''):'<p class="pempty" style="padding:16px 0">まだタスクがありません。型を選んで「型から作る」を押すか、行を足してください。</p>';
  updRoughPos(plan)}
 function updRoughPos(plan){plan=plan||planRough(rgRows,rgP);const rows=$('#rlist').querySelectorAll('.rrow');let no=0;
- plan.forEach((x,i)=>{const el=rows[i]&&rows[i].querySelector('.rp');if(!el)return;if(x.pos){el.textContent=posLabel(x.pos);el.classList.remove('no')}else{no++;el.textContent=rgP.cat==='p'||!workIv().length?'トレイへ':'期間内に入りきらない → トレイへ';el.classList.toggle('no',rgP.cat!=='p'&&!!workIv().length)}});
+ plan.forEach((x,i)=>{const el=rows[i]&&rows[i].querySelector('.rp');if(!el)return;if(x.pos){el.textContent=posLabel(x.pos);el.classList.remove('no')}else{no++;el.textContent=!canPlace(rgP)?'トレイへ':'期間内に入りきらない → トレイへ';el.classList.toggle('no',canPlace(rgP))}});
  const n=rgRows.filter(r=>r.t.trim()).length,h=rgRows.reduce((a,r)=>a+(r.t.trim()?r.d:0),0)/60;
  $('#rgo').disabled=!n;$('#rgo').textContent=n?`付箋を${n}枚作って貼る（計${Math.round(h*10)/10}時間）`:'付箋を作って貼る';
- if(no&&rgP.cat!=='p'&&workIv().length)$('#rmsg').textContent=`${no}枚は期間内に入りきりません（トレイに置きます）。余裕の日数を減らすか、1日の上限を上げると入ることがあります。`;else if(/入りきりません/.test($('#rmsg').textContent))$('#rmsg').textContent=''}
+ if(no&&canPlace(rgP))$('#rmsg').textContent=`${no}枚は期間内に入りきりません（トレイに置きます）。余裕の日数を減らすか、1日の上限を上げると入ることがあります。`;else if(/入りきりません/.test($('#rmsg').textContent))$('#rmsg').textContent=''}
 function fillTplSel(keep){const sel=$('#rtpl'),v=keep||sel.value;sel.innerHTML=(state.tpls||[]).length?state.tpls.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}（${(t.items||[]).length}件）</option>`).join(''):'<option value="">（型がありません）</option>';if(v&&state.tpls.some(t=>t.id===v))sel.value=v;$('#rfrom').disabled=!state.tpls.length;$('#rtdel').disabled=!state.tpls.length}
 function openRough(p){rgP=p;rgRows=[];rgDel=false;$('#rh').textContent=`「${p.name}」のタスクをあらあら作る`;$('#rinfo').textContent=roughInfo(p);$('#rmsg').textContent='';
  fillTplSel();$('#rtname').value='';$('#rtdel').textContent='選んでいる型を削除';$('#rmemo').value=p.memo||'';$('#raiBox').hidden=!(aiNS&&navigator.onLine!==false);$('#rai').disabled=false;
  const S=state.settings;$('#rrb').value=String(S.rb);$('#rrc').value=String(S.rc);$('#rrm').value=S.rm;
- $('#ropt').hidden=p.cat==='p'||!workIv().length;$('#rrbL').hidden=$('#rrmL').hidden=!ymdDate(p.due);
+ $('#ropt').hidden=!canPlace(p);$('#rrbL').hidden=$('#rrmL').hidden=!ymdDate(p.due);
+ const pr=p.cat==='p';$('#rpv').hidden=!pr;['ps1','pe1','ps2','pe2'].forEach(k=>$('#r'+k).value=S[k]||'');
+ [...$('#rrb').options].forEach(o=>o.textContent=o.value==='1'?'前日までに':`${o.value}${pr?'日':'営業日'}前までに`);
  renderRough();$('#rdlg').showModal()}
+$('#rpv').addEventListener('change',()=>{const v={};['ps1','pe1','ps2','pe2'].forEach(k=>{const x=$('#r'+k).value;v[k]=toMin(x)!=null?x:''});state.settings=Object.assign({},state.settings,v,{u:Date.now()});changed(true);
+ $('#rinfo').textContent=roughInfo(rgP);$('#ropt').hidden=!canPlace(rgP);updRoughPos()});
 $('#ropt').addEventListener('change',()=>{state.settings=Object.assign({},state.settings,{rb:+$('#rrb').value,rc:+$('#rrc').value,rm:$('#rrm').value==='back'?'back':'even',u:Date.now()});changed(true);updRoughPos()});
 $('#rlist').addEventListener('input',e=>{const row=e.target.closest('.rrow');if(!row)return;const r=rgRows[+row.dataset.i];if(!r)return;
  if(e.target.classList.contains('rt')){r.t=e.target.value;updRoughPos()}});
@@ -1153,7 +1170,7 @@ idbOpen().then(async d=>{if(!d)return;const p=await idb('kv','readonly',o=>o.get
 /* offline edition: everything stays on this device */
 setStatus('この端末に保存');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v12');
+const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v13');
  setStatus(ok?'この端末に保存・オフライン準備OK':'この端末に保存・オフライン準備中（ネットありで一度閉じて開き直してください）')}catch(e){setStatus('この端末に保存・このブラウザはオフライン非対応')}};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offState,1500)).catch(()=>setStatus('この端末に保存・このブラウザはオフライン非対応')));
  navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(offState,500))}
