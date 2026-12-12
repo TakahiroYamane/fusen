@@ -63,7 +63,27 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:232px minmax(0,1fr)}
 .gutter span{position:absolute;right:6px;font-size:13px;color:var(--mute);transform:translateY(-50%);white-space:nowrap}
 .cols{position:relative}
 .bg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n,7),minmax(0,1fr))}
-.bg div{border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--hr) 0 1px,transparent 1px 32px,var(--half) 32px 33px,transparent 33px 64px)}
+.bg div{border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--hr) 0 1px,transparent 1px var(--rh,32px),var(--half) var(--rh,32px) calc(var(--rh,32px) + 1px),transparent calc(var(--rh,32px) + 1px) calc(var(--rh,32px)*2))}
+.bclip{overflow:hidden}
+.offwork{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,rgba(0,0,0,.06) 0 6px,transparent 6px 12px);z-index:1;pointer-events:none}
+#workBtn[aria-pressed=true]{background:#0b7a5a;border-color:#0b7a5a;color:#fff;font-weight:700}
+body.work-on .dh-row{background:linear-gradient(var(--bg),var(--bg)),#0b7a5a;box-shadow:inset 0 -3px 0 #0b7a5a}
+.note.privdim{opacity:.22;filter:grayscale(.6)}
+.wcard{border:2px solid #0b7a5a;border-radius:12px;padding:10px 12px;margin-bottom:14px;background:var(--card)}
+.wcard b{display:block;font-size:14px;color:#0b7a5a}
+.wcard .big{font-size:22px;font-weight:700;line-height:1.2;margin:4px 0 2px}
+.wcard p{margin:2px 0!important;font-size:13px!important;color:var(--ink)!important;display:block!important}
+.wcard .wbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0}
+.wcard .wbar i{display:block;height:100%;background:#0b7a5a}
+.wcard button{min-height:34px;font-size:13px;margin-top:6px}
+.pcard.privdim{opacity:.35}
+.note.leave{background:repeating-linear-gradient(135deg,#d5f0e3 0 8px,#c2e6d5 8px 16px);color:#0b5a43}
+.note.leave .ck{display:none}
+.note.stack.leave::before{content:"休";background:#0b7a5a}
+.note.leave .tx::before{content:"";}
+.offwork.lunch{display:flex;align-items:flex-start;justify-content:flex-end}
+.offwork.lunch span{font:700 12px/1 'Zen Kaku Gothic New',sans-serif;color:var(--mute);background:var(--bg);padding:2px 6px;border-radius:0 0 0 6px}
+.dh i.lv{background:#0b7a5a}
 .bg .we{background-color:var(--we)}.bg .today{background-color:var(--td)}
 .layer{position:absolute;inset:0}
 .ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none;z-index:4}
@@ -223,6 +243,29 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  .tray .note .tx,.note.stack .tx{padding-right:0;margin-top:18px}
  .stacks:empty::before{content:"「＋ 束を作る」で、よく使う付箋を登録できます。"}
 }
+/* rough tasks dialog */
+.ropt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px}
+.ropt label.tf{margin:0}
+.rrow .rbtn{grid-column:3;display:flex;gap:4px;justify-content:flex-end}
+.rrow .rbtn button{min-height:34px;font-size:13px;padding:0 6px}
+.srow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.srow b{font-size:13px;color:var(--mute);width:4em}
+.srow select{flex:1;font:16px 'Zen Kaku Gothic New',sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.srow button{min-height:36px;font-size:13px}
+#sprev{white-space:pre-line}
+#rdlg{width:min(600px,96vw)}
+.rtop{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:10px}
+.rtop label.tf{flex:1 1 160px;margin:0}
+.rlist{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.rrow{display:grid;grid-template-columns:28px minmax(0,1fr) 96px;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rrow b{font-size:13px;color:var(--mute);text-align:right}
+.rrow input,.rrow select{font:16px 'Zen Kaku Gothic New',sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.rrow .rp{grid-column:2;font-size:13px;color:var(--mute)}
+.rrow .rp.no{color:#d6336c;font-weight:700}
+.rbox{margin:12px 0;font-size:14px}
+.rbox summary{cursor:pointer;color:var(--mute);min-height:36px;display:flex;align-items:center}
+.rbox .acts{margin-top:8px;align-items:flex-end}
+.rbox label.tf{flex:1 1 160px;margin:0}
 @media (prefers-reduced-motion:no-preference){.note{transition:box-shadow .15s}}
 </style>
 </head>
@@ -232,6 +275,7 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  <div class="seg" id="modeSeg"><button data-m="plan" class="on">予定</button><button data-m="proj">プロジェクト</button></div>
  <div class="wknav po"><button id="prevW" aria-label="1週間戻る">«</button><button id="prev" aria-label="1日戻る">‹</button><span id="wk"></span><button id="next" aria-label="1日進む">›</button><button id="nextW" aria-label="1週間進む">»</button><button id="today">今日</button></div>
  <div class="seg po" id="viewSeg"><button data-v="week" class="on">週</button><button data-v="day">日</button></div>
+ <button id="workBtn" class="po" aria-pressed="false">仕事モード</button>
  <div class="seg po" id="tools"><button data-t="move" class="on">移動</button><button data-t="pen">ペン</button><button data-t="erase">消しゴム</button></div>
  <div class="pens po" id="pens"></div>
  <button id="undo" disabled>元に戻す</button>
@@ -243,6 +287,7 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  <aside class="tray">
   <div class="stk-head"><h2>よく使う付箋</h2><button id="stkAdd" type="button">＋ 束を作る</button></div>
   <div class="tlist stacks" id="stacks"></div>
+  <div id="workCard" class="wcard" hidden></div>
   <h2>未配置の付箋 <small id="tcount"></small></h2>
   <div class="tfilter" id="tfilter"></div>
   <div class="tlist" id="tray"></div>
@@ -251,9 +296,9 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  </aside>
  <section class="sched" id="sched">
   <div class="dh-row" id="dh"></div>
-  <div class="body"><div class="gutter" id="gut"></div>
+  <div class="bclip" id="bclip"><div class="body" id="body"><div class="gutter" id="gut"></div>
    <div class="cols" id="cols"><div class="bg" id="bg"></div><div class="layer" id="layer"></div><svg class="ink" id="ink" preserveAspectRatio="none"></svg></div>
-  </div>
+  </div></div>
  </section>
 </main>
 <main id="projMain">
@@ -263,6 +308,7 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
 <dialog id="pdlg"><form id="pf">
  <h2 id="ph">プロジェクトを作る</h2>
  <label class="tf">名前<input id="pname" maxlength="40" autocomplete="off"></label>
+ <fieldset><legend>区分</legend><div class="chips"><label><input type="radio" name="pcat" value="w"><span>仕事</span></label><label><input type="radio" name="pcat" value="p"><span>プライベート</span></label></div></fieldset>
  <label class="tf">締切<input id="pdue" type="date"></label>
  <fieldset><legend>色</legend><div class="chips" id="ppc"></div></fieldset>
  <label class="tf">メモ（ゴール・関係者など）<textarea id="pmemo" class="ta" maxlength="400"></textarea></label>
@@ -285,6 +331,37 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
 </div></dialog>
 <div id="qmenu" role="menu" hidden></div>
 <div id="zones" hidden><div class="zone" data-z="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>トレイにコピー</div><div class="zone del" data-z="del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>削除</div></div>
+<dialog id="wdlg"><div>
+ <h2>仕事時間の設定</h2>
+ <div class="row2"><label class="tf">始業<input id="wws" type="time" step="900"></label><label class="tf">終業<input id="wwe" type="time" step="900"></label></div>
+ <div class="row2"><label class="tf">昼休み 開始（空欄でなし）<input id="wlb" type="time" step="900"></label><label class="tf">昼休み 終了<input id="wle" type="time" step="900"></label></div>
+ <fieldset><legend>仕事の曜日</legend><div class="chips" id="wdays"></div></fieldset>
+ <p id="wmsg" class="fmsg" role="status"></p>
+ <div class="acts"><span class="sp"></span><button type="button" id="wcancel">やめる</button><button type="button" id="wsave" class="pri">保存</button></div>
+</div></dialog>
+<dialog id="rdlg"><div>
+ <h2 id="rh">あらあら作る</h2>
+ <p class="dnote" id="rinfo"></p>
+ <div class="ropt" id="ropt"><label class="tf" id="rrbL">余裕（締切の）<select id="rrb"><option value="1">前日までに</option><option value="2">2営業日前までに</option><option value="3">3営業日前までに</option><option value="5">5営業日前までに</option></select></label><label class="tf">1日の上限（このプロジェクト）<select id="rrc"><option value="0">上限なし</option><option value="60">1時間まで</option><option value="90">1.5時間まで</option><option value="120">2時間まで</option><option value="180">3時間まで</option><option value="240">4時間まで</option></select></label><label class="tf" id="rrmL">配り方<select id="rrm"><option value="even">均等にばらす</option><option value="back">締切側から詰める</option></select></label></div>
+ <div class="rtop"><label class="tf">型<select id="rtpl"></select></label><button type="button" id="rfrom">型から作る</button></div>
+ <div id="raiBox" hidden><label class="tf">業務内容（AIに渡す・プロジェクトのメモから）<textarea id="rmemo" class="ta" maxlength="1500"></textarea></label><div class="acts" style="margin:-4px 0 12px"><button type="button" id="rai">AIで作る</button><span class="dnote" style="margin:0">ネットにつながっているときだけ使えます</span></div></div>
+ <div id="rlist" class="rlist"></div>
+ <div class="acts" style="margin-top:8px"><button type="button" id="radd">＋ 行を足す</button><button type="button" id="rclr">全部外す</button></div>
+ <details class="rbox"><summary>この一覧を型として保存する・型を削除する</summary>
+  <div class="acts"><label class="tf">型の名前（同じ名前なら上書き）<input id="rtname" maxlength="30" autocomplete="off"></label><button type="button" id="rtsave">型として保存</button><button type="button" id="rtdel" class="danger">選んでいる型を削除</button></div>
+ </details>
+ <p id="rmsg" class="dnote" role="status"></p>
+ <div class="acts"><span class="sp"></span><button type="button" id="rcancel">やめる</button><button type="button" id="rgo" class="pri">付箋を作って貼る</button></div>
+</div></dialog>
+<dialog id="sdlg"><div>
+ <h2>付箋を分割する</h2>
+ <p class="dnote" id="sinfo"></p>
+ <div class="seg" id="smode" style="display:inline-flex;margin-bottom:12px"><button type="button" data-s="eq" class="on">等分</button><button type="button" data-s="cu">長さを決める</button></div>
+ <div id="seq"><div class="chips" id="sn"></div></div>
+ <div id="scu" hidden><div id="spieces"></div><div class="acts" style="margin-top:8px"><button type="button" id="sadd">＋ 1枚ふやす</button></div></div>
+ <p class="dnote" id="sprev" style="margin-top:12px"></p>
+ <div class="acts"><span class="sp"></span><button type="button" id="scancel">やめる</button><button type="button" id="sgo" class="pri">分割する</button></div>
+</div></dialog>
 <dialog id="cdlg"><div>
  <h2>まとめてコピー</h2>
  <p class="dnote" id="cinfo"></p>
@@ -301,6 +378,7 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
  <svg id="pad" viewBox="0 0 300 180"></svg>
  <div class="padtools"><div class="seg" id="padSeg"><button type="button" data-t="pen" class="on">ペン</button><button type="button" data-t="erase">消しゴム</button></div><span></span><button type="button" id="padUndo">1画戻す</button><button type="button" id="padClear">消す</button></div>
  <label class="tf">文字で入力（任意）<input id="ftx" maxlength="60" autocomplete="off" enterkeyhint="done"></label>
+ <fieldset><legend>区分</legend><div class="chips" id="fcat"><label><input type="radio" name="cat" value="w"><span>仕事</span></label><label><input type="radio" name="cat" value="p"><span>プライベート</span></label></div></fieldset>
  <div class="row2"><label class="tf">プロジェクト<select id="fpj"></select></label><label class="tf" id="fdueL">締切（任意）<input id="fdue" type="date"></label></div>
  <fieldset><legend>所要時間</legend><div class="chips" id="fdur"></div></fieldset>
  <fieldset><legend>色</legend><div class="chips" id="fcol"></div></fieldset>
@@ -310,7 +388,8 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
 </form></dialog>
 <script>
 {
-const RH=32,H0=4,H1=24,ROWS=(H1-H0)*2,XU=700,LS='fusen-week-v1';
+const RHB=32,H0=4,H1=24,ROWS=(H1-H0)*2,XU=700,LS='fusen-week-v1';
+let RH=RHB,VS=0,VE=ROWS; /* RHB = data scale for ink (never change); RH = row height on screen; VS..VE = visible 30-min rows */
 const COLORS={y:'#ffe066',p:'#ffb8cb',b:'#a5d8ff',g:'#b2f2bb',o:'#ffc078'};
 const PENS=[{k:'k',n:'黒',c:'#1d1d1f',w:2.2},{k:'r',n:'赤',c:'#e03131',w:2.2},{k:'u',n:'青',c:'#1c63d6',w:2.2},{k:'m',n:'マーカー',c:'rgba(255,200,40,.5)',w:14}];
 const DUR=[30,60,90,120,180,240],DN=['月','火','水','木','金','土','日'];
@@ -318,9 +397,14 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gid=()=>Math.random().toString(36).slice(2,10);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-let state={notes:[],projects:[],stacks:[],tomb:{}},mode='plan',selPj=null,trayPj='all';
+let state={notes:[],projects:[],stacks:[],tpls:null,tomb:{},settings:{ws:'08:30',we:'17:15',lb:'12:00',le:'13:00',wd:[0,1,2,3,4],u:0}},workOn=false,mode='plan',selPj=null,trayPj='all';
 try{if(localStorage.getItem(LS+'-mode')==='proj')mode='proj'}catch(e){}
 const PCOL=['#1c4fd8','#d6336c','#0c8599','#e8590c','#7048e8','#2b8a3e'];
+/* rough-task templates (型). fixed ids so every device seeds the same one and merge never duplicates it */
+const TPL0=[{id:'tpl-seminar',name:'セミナー開催',items:[{t:'企画・テーマと対象を決める',d:60},{t:'講師・会場（オンライン）の手配',d:60},{t:'告知文・申込フォームの作成',d:90},{t:'集客・案内の送付',d:60},{t:'当日資料・スライド作成',d:180},{t:'アンケートの作成',d:30},{t:'申込者の確認・リマインド送付',d:30},{t:'リハーサル・機材確認',d:60}],u:0}];
+const defTpls=()=>JSON.parse(JSON.stringify(TPL0));
+const normTpls=a=>Array.isArray(a)?a.filter(t=>t&&t.id):defTpls(); /* data saved before templates existed gets the default set */
+state.tpls=defTpls();
 const pjOf=id=>state.projects.find(p=>p.id===id);ink={},tool='move',pen=PENS[0],db=null,uid=null,hist=[],dirtyBoard=false,dirtyInk=new Set(),inkLoaded=new Set(),penSeen=false,touched=false,seeded=false,lastDrag=0;
 const monday=d=>{d=new Date(d.getFullYear(),d.getMonth(),d.getDate());d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
 const today0=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -332,7 +416,21 @@ try{const v=localStorage.getItem(LS+'-view');if(v==='day'||(!v&&innerWidth<700))
 const wkKey=(d=monday(new Date()))=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const keyOf=d=>wkKey(monday(d));
 const keyDate=k=>{const a=k.split('-').map(Number);return new Date(a[0],a[1]-1,a[2])};
-const colDates=()=>view==='week'?[0,1,2,3,4,5,6].map(i=>addD(wStart,i)):[dDate];
+/* work mode */
+try{workOn=localStorage.getItem(LS+'-work')==='1'}catch(e){}
+const toMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return m?Math.min(24*60,+m[1]*60+(+m[2])):null};
+const RB=[1,2,3,5],RC=[0,60,90,120,180,240];
+const normSettings=o=>{const d={ws:'08:30',we:'17:15',lb:'12:00',le:'13:00',wd:[0,1,2,3,4],rb:2,rc:120,rm:'even',u:0};if(!o||typeof o!=='object')return d;
+ const ws=toMin(o.ws)!=null?o.ws:d.ws,we=toMin(o.we)!=null?o.we:d.we,wd=Array.isArray(o.wd)?o.wd.map(Number).filter(x=>x>=0&&x<=6):d.wd;
+ const lb='lb' in o?(toMin(o.lb)!=null?o.lb:''):d.lb,le='le' in o?(toMin(o.le)!=null?o.le:''):d.le;const rb=RB.includes(+o.rb)?+o.rb:d.rb,rc=o.rc!=null&&RC.includes(+o.rc)?+o.rc:d.rc,rm=o.rm==='back'?'back':'even';return{ws,we,lb,le,wd,rb,rc,rm,u:+o.u||0}};
+state.settings=normSettings(state.settings); /* fresh boards get every default (rb/rc/rm too) */
+/* working intervals of a day in minutes: [ws,lb] and [le,we] (lunch removed) */
+function workIv(){const ws=toMin(state.settings.ws),we=toMin(state.settings.we),lb=toMin(state.settings.lb),le=toMin(state.settings.le);
+ if(ws==null||we==null||we<=ws)return[];if(lb!=null&&le!=null&&le>lb&&lb<we&&le>ws)return[[ws,Math.max(ws,lb)],[Math.min(we,le),we]].filter(x=>x[1]>x[0]);return[[ws,we]]}
+const isLeave=n=>n&&n.k==='leave';
+const workDays=()=>state.settings.wd;
+const isPriv=n=>!!n&&!isLeave(n)&&(n.cat?n.cat==='p':true); /* notes made before categories existed count as private (user's request) */
+const colDates=()=>{if(view!=='week')return[dDate];const a=[0,1,2,3,4,5,6].map(i=>addD(wStart,i));if(workOn){const f=a.filter(d=>workDays().includes(dow(d)));if(f.length)return f}return a};
 const posOf=c=>{const d=colDates()[c];return{wk:keyOf(d),day:dow(d)}};
 const visWeeks=()=>[...new Set(colDates().map(keyOf))];
 const weekOff=k=>dayDiff(colDates()[0],keyDate(k))*100;
@@ -352,15 +450,15 @@ let boardT=0,inkT={};
 /* data saved before the grid started at 4:00 used a 6:00 origin: shift it */
 function shiftP(p,dy){const a=String(p).split(' ');for(let i=1;i<a.length;i+=2)a[i]=String(+a[i]+dy);return a.join(' ')}
 function migNotes(notes,h){const ds=((+h||6)-H0)*2;if(ds)notes.forEach(n=>{if(n.wk&&n.slot!=null)n.slot=clamp(+n.slot+ds,0,ROWS-(+n.dur||30)/30)});return notes}
-function migInk(arr,h){const dy=((+h||6)-H0)*2*RH;return dy?arr.map(s=>Object.assign({},s,{p:shiftP(s.p,dy)})):arr}
-function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.notes)){state.notes=migNotes(j.notes,j.h0);state.projects=Array.isArray(j.projects)?j.projects:[];state.stacks=Array.isArray(j.stacks)?j.stacks:[];state.tomb=j.tomb&&typeof j.tomb==='object'?j.tomb:{};ink=j.ink||{};for(const k in ink)ink[k]=migInk(ink[k]||[],j.h0);boardT=+j.t||0;inkT=j.it||{};return true}}catch(e){}return false}
+function migInk(arr,h){const dy=((+h||6)-H0)*2*RHB;return dy?arr.map(s=>Object.assign({},s,{p:shiftP(s.p,dy)})):arr}
+function lsLoad(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j&&Array.isArray(j.notes)){state.notes=migNotes(j.notes,j.h0);state.projects=Array.isArray(j.projects)?j.projects:[];state.stacks=Array.isArray(j.stacks)?j.stacks:[];state.tpls=normTpls(j.tpls);state.tomb=j.tomb&&typeof j.tomb==='object'?j.tomb:{};state.settings=normSettings(j.settings);ink=j.ink||{};for(const k in ink)ink[k]=migInk(ink[k]||[],j.h0);boardT=+j.t||0;inkT=j.it||{};return true}}catch(e){}return false}
 let lsOK=true;
 /* ==== DATA SAFETY (keep across every future revision) ====
    - The storage key LS ('fusen-week-v1') and the IndexedDB name 'fusen-board' must never change.
    - Old saved data must always load: add migrations, never drop fields you do not understand.
    - Every save goes to localStorage AND IndexedDB; one daily snapshot is kept for 30 days. */
 const OFFLINE=true;
-const payload=()=>({app:'fusen-board',v:3,h0:H0,t:boardT,it:inkT,notes:state.notes,projects:state.projects,stacks:state.stacks,tomb:state.tomb,ink});
+const payload=()=>({app:'fusen-board',v:3,h0:H0,t:boardT,it:inkT,notes:state.notes,projects:state.projects,stacks:state.stacks,tpls:state.tpls,tomb:state.tomb,settings:state.settings,ink});
 const IDB={db:null};
 function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('fusen-board',1);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('snaps'))d.createObjectStore('snaps')};q.onsuccess=()=>{IDB.db=q.result;r(IDB.db)};q.onerror=()=>r(null);q.onblocked=()=>r(null)}catch(e){r(null)}})}
 function idb(store,mode,fn){return new Promise(r=>{if(!IDB.db)return r(null);try{const tx=IDB.db.transaction(store,mode);const q=fn(tx.objectStore(store));tx.oncomplete=()=>r(q?q.result:null);tx.onerror=tx.onabort=()=>r(null)}catch(e){r(null)}})}
@@ -369,8 +467,8 @@ function idbSave(){clearTimeout(idbT);idbT=setTimeout(async()=>{if(!IDB.db)retur
  await idb('kv','readwrite',o=>o.put(p,'main'));await idb('snaps','readwrite',o=>o.put(p,day));
  const keys=(await idb('snaps','readonly',o=>o.getAllKeys()))||[];const old=keys.sort().slice(0,Math.max(0,keys.length-30));
  if(old.length)await idb('snaps','readwrite',o=>{old.forEach(k=>o.delete(k));return null})},400)}
-function lsSave(){try{localStorage.setItem(LS,JSON.stringify({notes:state.notes,projects:state.projects,stacks:state.stacks,tomb:state.tomb,ink,t:boardT,it:inkT,h0:H0}));lsOK=true}catch(e){lsOK=false}idbSave()}
-function applyData(o){state.notes=migNotes(Array.isArray(o.notes)?o.notes:[],o.h0);state.projects=Array.isArray(o.projects)?o.projects:[];state.stacks=Array.isArray(o.stacks)?o.stacks:[];state.tomb=o.tomb&&typeof o.tomb==='object'?o.tomb:{};
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({notes:state.notes,projects:state.projects,stacks:state.stacks,tpls:state.tpls,tomb:state.tomb,settings:state.settings,ink,t:boardT,it:inkT,h0:H0}));lsOK=true}catch(e){lsOK=false}idbSave()}
+function applyData(o){state.notes=migNotes(Array.isArray(o.notes)?o.notes:[],o.h0);state.projects=Array.isArray(o.projects)?o.projects:[];state.stacks=Array.isArray(o.stacks)?o.stacks:[];state.tpls=normTpls(o.tpls);state.tomb=o.tomb&&typeof o.tomb==='object'?o.tomb:{};state.settings=normSettings(o.settings);
  const ni={};for(const k in (o.ink||{}))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&Array.isArray(o.ink[k]))ni[k]=migInk(o.ink[k],o.h0);ink=ni}
 const setStatus=t=>$('#status').textContent=t;
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3500)}
@@ -381,7 +479,7 @@ const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({c
 let saveT;
 /* per-item change stamps (u) and deletion records (tomb) so two devices can be merged safely */
 let lastSig=new Map();
-const SYNC_KINDS=['notes','projects','stacks'];
+const SYNC_KINDS=['notes','projects','stacks','tpls'];
 const sigOf=o=>{const c=Object.assign({},o);delete c.u;return JSON.stringify(c)};
 function resetSig(){lastSig=new Map();for(const k of SYNC_KINDS)for(const it of state[k]||[])if(it&&it.id)lastSig.set(k+':'+it.id,sigOf(it))}
 function trackChanges(){const now=Date.now(),seen=new Map();if(!state.tomb||typeof state.tomb!=='object')state.tomb={};
@@ -391,7 +489,7 @@ function trackChanges(){const now=Date.now(),seen=new Map();if(!state.tomb||type
  lastSig=seen}
 function mergeData(o){const r={add:0,upd:0,del:0},tomb=Object.assign({},state.tomb||{});
  for(const key in (o.tomb||{}))tomb[key]=Math.max(tomb[key]||0,+o.tomb[key]||0);
- const inc={notes:migNotes(Array.isArray(o.notes)?o.notes:[],o.h0),projects:Array.isArray(o.projects)?o.projects:[],stacks:Array.isArray(o.stacks)?o.stacks:[]};
+ const inc={notes:migNotes(Array.isArray(o.notes)?o.notes:[],o.h0),projects:Array.isArray(o.projects)?o.projects:[],stacks:Array.isArray(o.stacks)?o.stacks:[],tpls:Array.isArray(o.tpls)?o.tpls:[]};
  for(const k of SYNC_KINDS){const map=new Map((state[k]||[]).filter(x=>x&&x.id).map(x=>[x.id,x]));
   for(const it of inc[k]){if(!it||!it.id)continue;const cur=map.get(it.id),t=tomb[k+':'+it.id]||0;
    if(!cur){if(!t||(+it.u||0)>t){map.set(it.id,it);r.add++}}
@@ -399,6 +497,7 @@ function mergeData(o){const r={add:0,upd:0,del:0},tomb=Object.assign({},state.to
   for(const [id,x] of map){const t=tomb[k+':'+id];if(t&&(+x.u||0)<t){map.delete(id);r.del++}}
   state[k]=[...map.values()]}
  state.tomb=tomb;
+ if(o.settings&&(+o.settings.u||0)>(+state.settings.u||0))state.settings=normSettings(o.settings);
  for(const wk in (o.ink||{})){if(!/^\d{4}-\d{2}-\d{2}$/.test(wk)||!Array.isArray(o.ink[wk]))continue;const it=(o.it&&+o.it[wk])||0;
   if(!ink[wk]||!ink[wk].length||it>(inkT[wk]||0)){ink[wk]=migInk(o.ink[wk],o.h0);inkT[wk]=it||Date.now();dirtyInk.add(wk);r.ink=(r.ink||0)+1}}
  return r}
@@ -409,7 +508,7 @@ async function flush(){
  if(saving||((st||ps||drag||rz)&&(!deferredSince||Date.now()-deferredSince<4000))){if(!saving&&!deferredSince)deferredSince=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,500);return}
  deferredSince=0;lsSave();if(!db){setStatus(lsOK?'この端末に保存済み':'保存先に接続できません');return}
  saving=true;
- try{if(dirtyBoard){dirtyBoard=false;try{await withTimeout(col().doc('board').set(plain({notes:state.notes,projects:state.projects,stacks:state.stacks,tomb:state.tomb,t:boardT,h0:H0})),15000)}catch(e){dirtyBoard=true;throw e}}
+ try{if(dirtyBoard){dirtyBoard=false;try{await withTimeout(col().doc('board').set(plain({notes:state.notes,projects:state.projects,stacks:state.stacks,tpls:state.tpls,tomb:state.tomb,settings:state.settings,t:boardT,h0:H0})),15000)}catch(e){dirtyBoard=true;throw e}}
   for(const k of [...dirtyInk]){dirtyInk.delete(k);try{await withTimeout(col().doc('ink-'+k).set(plain({strokes:ink[k]||[],t:inkT[k]||Date.now(),h0:H0})),15000)}catch(e){dirtyInk.add(k);throw e}}
   retried=0;setStatus('保存済み')}
  catch(e){const c=e&&e.code||'error';setStatus('保存できませんでした（'+c+'）・再試行します');
@@ -422,6 +521,7 @@ async function loadInk(k){if(!db||inkLoaded.has(k))return;inkLoaded.add(k);
   if(d&&Array.isArray(d.strokes)&&!dirtyInk.has(k)&&(+d.t||0)>=(inkT[k]||0)){ink[k]=migInk(d.strokes,d.h0);inkT[k]=+d.t||0}
   else if(ink[k]&&ink[k].length){dirtyInk.add(k);inkT[k]=inkT[k]||Date.now()}}catch(e){inkLoaded.delete(k)}}
 async function connect(){if(!(await waitClaude())){setStatus(lsOK?'この端末に保存':'保存先に接続できません');return}
+ try{window.claude.use('sample').then(x=>{aiNS=x||null}).catch(()=>{})}catch(e){}
  const t=setTimeout(()=>{if(!db)setStatus(lsOK?'この端末に保存':'保存先に接続できません')},10000);
  try{const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
   const id=u?await u.id():null;
@@ -430,14 +530,14 @@ async function connect(){if(!(await waitClaude())){setStatus(lsOK?'この端末�
   const b=val(await withTimeout(col().doc('board').get(),10000));
   if(b&&Array.isArray(b.notes))migNotes(b.notes,b.h0);
   const dbT=b?(+b.t||1):0;
-  if(b&&Array.isArray(b.notes)&&!touched&&(seeded||dbT>=boardT)){state.notes=b.notes;state.projects=Array.isArray(b.projects)?b.projects:[];state.stacks=Array.isArray(b.stacks)?b.stacks:[];state.tomb=b.tomb&&typeof b.tomb==='object'?b.tomb:{};boardT=dbT;resetSig();seeded=false;$('#sample').hidden=true;lsSave()}
+  if(b&&Array.isArray(b.notes)&&!touched&&(seeded||dbT>=boardT)){state.notes=b.notes;state.projects=Array.isArray(b.projects)?b.projects:[];state.stacks=Array.isArray(b.stacks)?b.stacks:[];state.tpls=normTpls(b.tpls);state.tomb=b.tomb&&typeof b.tomb==='object'?b.tomb:{};state.settings=normSettings(b.settings);boardT=dbT;resetSig();seeded=false;$('#sample').hidden=true;lsSave()}
   else if(!seeded||touched){dirtyBoard=true;boardT=boardT||Date.now();Object.keys(ink).forEach(k=>{dirtyInk.add(k);inkT[k]=inkT[k]||Date.now()})}
   await Promise.all(visWeeks().map(loadInk));clearTimeout(t);render();
   if(dirtyBoard||dirtyInk.size)flush();else setStatus('保存済み')
  }catch(e){clearTimeout(t);db=null;setStatus('この端末に保存')}}
 
-function snap(){const i={};visWeeks().forEach(k=>i[k]=ink[k]||[]);hist.push(JSON.stringify({n:state.notes,p:state.projects,s:state.stacks,i}));if(hist.length>40)hist.shift();$('#undo').disabled=false}
-function undo(){const s=hist.pop();if(!s)return;const o=JSON.parse(s);state.notes=o.n;state.projects=o.p||[];state.stacks=o.s||state.stacks;for(const k in o.i){ink[k]=o.i[k];changed(false,k)}changed(true);render();$('#undo').disabled=!hist.length}
+function snap(){const i={};visWeeks().forEach(k=>i[k]=ink[k]||[]);hist.push(JSON.stringify({n:state.notes,p:state.projects,s:state.stacks,t:state.tpls,i}));if(hist.length>40)hist.shift();$('#undo').disabled=false}
+function undo(){const s=hist.pop();if(!s)return;const o=JSON.parse(s);state.notes=o.n;state.projects=o.p||[];state.stacks=o.s||state.stacks;state.tpls=o.t||state.tpls;for(const k in o.i){ink[k]=o.i[k];changed(false,k)}changed(true);render();$('#undo').disabled=!hist.length}
 
 const pcolor=p=>PCOL.includes(p.color)?p.color:PCOL[0];
 const fmtDate=s=>{const a=String(s).split('-').map(Number);return a.length===3&&a.every(isFinite)?`${a[1]}/${a[2]}`:''};
@@ -448,37 +548,67 @@ function noteHTML(n,g,c,extra,ln,lns){const len=n.dur/30;const ik=Array.isArray(
  const pj=n.pid?pjOf(n.pid):null,pjh=pj?`<span class="pj" style="--pc:${pcolor(pj)}">${esc(pj.name)}</span>`:'';
  const dl=n.due&&!g?`<span class="dl">〆 ${esc(fmtDate(n.due))}</span>`:'';
  const pos=g?`;--d:${c||0};--ln:${ln||0};--lns:${lns||1};top:${(+n.slot||0)*RH+1}px;height:${len*RH-2}px`:'';
- return `<div class="note${n.done?' done':''}${g&&len<2?' s1':''}${g&&lns>1&&view==='week'?' nar':''}${pj?' haspj':''}" data-id="${esc(n.id)}" style="--c:${COLORS[n.color]||COLORS.y};--pc:${pj?pcolor(pj):'transparent'}${pos}">${pjh}${ik}${tx}${dl}${extra||''}<b class="ck" role="button" aria-label="${n.done?'完了を取り消す':'完了にする'}"></b><b class="mn" role="button" aria-label="メニュー">⋯</b><em>${durLabel(+n.dur||30)}</em>${g?'<i class="rz"></i>':''}</div>`}
+ return `<div class="note${isLeave(n)?' leave':''}${n.done?' done':''}${workOn&&isPriv(n)?' privdim':''}${g&&len<2?' s1':''}${g&&lns>1&&view==='week'?' nar':''}${pj?' haspj':''}" data-id="${esc(n.id)}" style="--c:${COLORS[n.color]||COLORS.y};--pc:${pj?pcolor(pj):'transparent'}${pos}">${pjh}${ik}${tx}${dl}${extra||''}<b class="ck" role="button" aria-label="${n.done?'完了を取り消す':'完了にする'}"></b><b class="mn" role="button" aria-label="メニュー">⋯</b><em>${durLabel(+n.dur||30)}</em>${g?'<i class="rz"></i>':''}</div>`}
 function render(){const ds=colDates(),td=new Date().toDateString(),wk=view==='week',N=ds.length;
  document.documentElement.style.setProperty('--n',N);
  const f=d=>`${d.getMonth()+1}月${d.getDate()}日`;
- $('#wk').textContent=wk?`${f(ds[0])} – ${f(ds[6])}`:`${f(dDate)}（${DN[dow(dDate)]}）`;
- $('#today').textContent='今日';
- $('#viewSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
- inkEl.setAttribute('viewBox',`0 0 ${N*100} ${ROWS*RH}`);
+ $('#wk').textContent=wk?`${f(wStart)} – ${f(addD(wStart,6))}`:`${f(dDate)}（${DN[dow(dDate)]}）`;
+ document.body.classList.toggle('work-on',workOn);$('#workBtn').setAttribute('aria-pressed',String(workOn));
+ const wsM=toMin(state.settings.ws),weM=toMin(state.settings.we);
+ inkEl.setAttribute('viewBox',`0 0 ${N*100} ${ROWS*RHB}`);
  const placed=state.notes.filter(n=>n.wk).map(n=>({n,c:colOfNote(n),s:+n.slot||0,e:(+n.slot||0)+(+n.dur||30)/30})).filter(x=>x.c>=0);
  /* notes that share time sit side by side instead of on top of each other */
  for(let c=0;c<N;c++){const it=placed.filter(x=>x.c===c).sort((a,b)=>a.s-b.s||b.e-a.e);let cl=[],ends=[],cEnd=-1;
   const done=()=>{cl.forEach(x=>x.lns=ends.length);cl=[];ends=[];cEnd=-1};
   for(const x of it){if(cl.length&&x.s>=cEnd)done();let l=ends.findIndex(e=>e<=x.s);if(l<0){l=ends.length;ends.push(x.e)}else ends[l]=x.e;x.ln=l;cl.push(x);cEnd=Math.max(cEnd,x.e)}
   done()}
- $('#dh').innerHTML='<div></div>'+ds.map((d,c)=>{const k=keyOf(d),w=dow(d),m=state.notes.filter(n=>n.wk===k&&+n.day===w).reduce((a,n)=>a+(+n.dur||0),0);const ymd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const dls=state.projects.filter(p=>p.due===ymd&&!p.done).map(p=>`<i>〆${esc(p.name)}</i>`).join('');
+ $('#dh').innerHTML='<div></div>'+ds.map((d,c)=>{const k=keyOf(d),w=dow(d),m=state.notes.filter(n=>n.wk===k&&+n.day===w&&!isLeave(n)&&!(workOn&&isPriv(n))).reduce((a,n)=>a+(+n.dur||0),0);const ymd=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const lvM=state.notes.filter(n=>n.wk===k&&+n.day===w&&isLeave(n)).reduce((a,n)=>{const s0=H0*60+(+n.slot||0)*30,e0=s0+(+n.dur||30);return a+workIv().reduce((q,[x,y])=>q+Math.max(0,Math.min(y,e0)-Math.max(x,s0)),0)},0); /* leave counted inside working hours only */
+  const dls=(lvM?`<i class="lv">有給${Math.round(lvM/60*100)/100}h</i>`:'')+state.projects.filter(p=>p.due===ymd&&!p.done).map(p=>`<i>〆${esc(p.name)}</i>`).join('');
   return `<button type="button" class="dh${d.toDateString()===td?' today':''}" data-c="${c}"><b>${DN[w]}</b><span>${d.getMonth()+1}/${d.getDate()}</span><small>${m?(m/60)+'h':''}</small>${dls}</button>`}).join('');
+ /* rows: whole day, or only work hours (bigger rows) in work mode */
+ if(workOn&&wsM!=null&&weM!=null&&weM>wsM){VS=clamp(Math.floor((wsM-H0*60)/30),0,ROWS-1);VE=clamp(Math.ceil((weM-H0*60)/30),VS+1,ROWS);
+  const avail=sched.clientHeight-($('#dh').offsetHeight||60)-4;RH=clamp(Math.floor(avail/(VE-VS)),RHB,72)}else{VS=0;VE=ROWS;RH=RHB}
+ document.documentElement.style.setProperty('--rh',RH+'px');
+ cols.style.height=ROWS*RH+'px';$('#gut').style.height=ROWS*RH+'px';$('#body').style.marginTop=(-VS*RH)+'px';$('#bclip').style.height=((VE-VS)*RH)+'px';
+ $('#gut').innerHTML=Array.from({length:H1-H0},(_,i)=>i&&i*2>VS?`<span style="top:${i*2*RH}px">${H0+i}:00</span>`:'').join('')+(workOn&&VS%2?`<span style="top:${VS*RH+8}px">${Math.floor(wsM/60)}:${String(wsM%60).padStart(2,'0')}</span>`:'');
+ $('#today').textContent='今日';
+ $('#viewSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  $('#bg').innerHTML=ds.map(d=>`<div class="${dow(d)>4?'we':''}${d.toDateString()===td?' today':''}"></div>`).join('');
- const allTn=state.notes.filter(n=>!n.wk);
+ const allTn=state.notes.filter(n=>!n.wk&&!(workOn&&isPriv(n)));
  if(trayPj!=='all'&&trayPj!=='none'&&!pjOf(trayPj))trayPj='all';
  const fp=state.projects.filter(p=>allTn.some(n=>n.pid===p.id));
  $('#tfilter').innerHTML=fp.length?[`<button data-f="all" class="${trayPj==='all'?'on':''}">すべて</button>`,...fp.map(p=>`<button data-f="${esc(p.id)}" class="${trayPj===p.id?'on':''}">${esc(p.name)}</button>`)].join(''):'';
  const tn=trayPj==='all'?allTn:allTn.filter(n=>n.pid===trayPj);
- $('#stacks').innerHTML=state.stacks.map(st=>{const pj=st.pid?pjOf(st.pid):null;const ik=Array.isArray(st.ink)&&st.ink.length?`<svg class="ni" viewBox="0 0 300 180" preserveAspectRatio="xMinYMin meet">${st.ink.map(x=>`<path d="${pathD(x.p)}"/>`).join('')}</svg>`:'';
+ $('#stacks').innerHTML=`<div class="note stack leave" data-sid="__leave" style="--c:#cdebdc"><span class="tx">有給</span><em>1時間〜</em></div>`+state.stacks.filter(st=>!(workOn&&isPriv(st))).map(st=>{const pj=st.pid?pjOf(st.pid):null;const ik=Array.isArray(st.ink)&&st.ink.length?`<svg class="ni" viewBox="0 0 300 180" preserveAspectRatio="xMinYMin meet">${st.ink.map(x=>`<path d="${pathD(x.p)}"/>`).join('')}</svg>`:'';
   return `<div class="note stack" data-sid="${esc(st.id)}" style="--c:${COLORS[st.color]||COLORS.y};--pc:${pj?pcolor(pj):'transparent'}">${pj?`<span class="pj" style="--pc:${pcolor(pj)}">${esc(pj.name)}</span>`:''}${ik}${st.text?`<span class="tx">${esc(st.text)}</span>`:''}<em>${durLabel(+st.dur||30)}</em></div>`}).join('');
  $('#tray').innerHTML=tn.length?tn.map(n=>noteHTML(n,false)).join(''):'<div class="empty">付箋はありません。「＋ 付箋」から書けます。</div>';
  $('#tcount').textContent=tn.length?tn.length+'枚':'';
  const ti=ds.findIndex(d=>d.toDateString()===td),now=new Date(),mm=(now.getHours()-H0)*60+now.getMinutes();
- layer.innerHTML='<div id="pv"></div>'+placed.map(x=>noteHTML(x.n,true,x.c,'',x.ln,x.lns)).join('')+(ti>=0&&mm>=0&&mm<=(H1-H0)*60?`<div class="now" style="--d:${ti};top:${mm/30*RH}px"></div>`:'');
- renderInk();renderProjects()}
-function renderInk(){inkEl.innerHTML=visWeeks().map(k=>`<g transform="translate(${weekOff(k)} 0)">${(ink[k]||[]).map(t=>{const p=PENS.find(x=>x.k===t.c)||PENS[0];return `<path d="${pathD(t.p)}" stroke="${p.c}" stroke-width="${p.w}"/>`}).join('')}</g>`).join('')}
+ layer.innerHTML='<div id="pv"></div>'+placed.map(x=>noteHTML(x.n,true,x.c,'',x.ln,x.lns)).join('')+offWorkHTML(wsM,weM)+(ti>=0&&mm>=0&&mm<=(H1-H0)*60?`<div class="now" style="--d:${ti};top:${mm/30*RH}px"></div>`:'');
+ renderInk();renderProjects();renderWorkCard()}
+/* each column shows its own day's slice of that week's ink (works for skipped weekend columns too) */
+function renderInk(){const H=ROWS*RHB;inkEl.innerHTML=colDates().map((d,c)=>{const k=keyOf(d),w=dow(d),arr=ink[k]||[];if(!arr.length)return'';
+ return `<svg x="${c*100}" y="0" width="100" height="${H}" viewBox="${w*100} 0 100 ${H}" preserveAspectRatio="none" overflow="hidden">${arr.map(t=>{const p=PENS.find(x=>x.k===t.c)||PENS[0];return `<path d="${pathD(t.p)}" stroke="${p.c}" stroke-width="${p.w}"/>`}).join('')}</svg>`}).join('')}
+function offWorkHTML(wsM,weM){if(!workOn||wsM==null||weM==null)return'';const top0=VS*RH,a=(wsM-H0*60)/30*RH,b=(weM-H0*60)/30*RH,end=VE*RH;let h='';
+ if(a>top0)h+=`<div class="offwork" style="top:${top0}px;height:${a-top0}px"></div>`;const lb=toMin(state.settings.lb),le=toMin(state.settings.le);if(lb!=null&&le!=null&&le>lb)h+=`<div class="offwork lunch" style="top:${(lb-H0*60)/30*RH}px;height:${(le-lb)/30*RH}px"><span>昼休み</span></div>`;if(end>b)h+=`<div class="offwork" style="top:${b}px;height:${end-b}px"></div>`;return h}
+const fmtHM=m=>{m=Math.max(0,Math.round(m));const h=Math.floor(m/60),r=m%60;return h?(r?`${h}時間${r}分`:`${h}時間`):`${r}分`};
+function renderWorkCard(){const el=$('#workCard');if(!workOn){el.hidden=true;return}el.hidden=false;
+ const t=today0(),wsM=toMin(state.settings.ws),weM=toMin(state.settings.we),label=`${state.settings.ws}〜${state.settings.we}`;
+ if(!workDays().includes(dow(t))||wsM==null||weM==null||weM<=wsM){el.innerHTML=`<b>今日の仕事</b><p>今日は仕事の日ではありません（${esc(label)}・${esc(workDays().map(i=>DN[i]).join(''))}）</p><button type="button" data-w="set">仕事時間の設定</button>`;return}
+ const k=keyOf(t),w=dow(t),today=state.notes.filter(n=>n.wk===k&&+n.day===w);
+ const toIv=a=>{const iv=a.map(n=>{const s=H0*60+(+n.slot||0)*30;return[s,s+(+n.dur||30)]}).sort((x,y)=>x[0]-y[0]),un=[];for(const x of iv){const l=un[un.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else un.push([x[0],x[1]])}return un};
+ const ov=(un,a,b)=>un.reduce((s,x)=>s+Math.max(0,Math.min(b,x[1])-Math.max(a,x[0])),0);
+ const W=workIv(),inWork=(un,from)=>W.reduce((s,[a,b])=>s+ov(un,Math.max(a,from),b),0),span=from=>W.reduce((s,[a,b])=>s+Math.max(0,b-Math.max(a,from)),0);
+ const LV=toIv(today.filter(isLeave)),JOB=toIv(today.filter(n=>!isLeave(n)&&!isPriv(n)));
+ const now=new Date(),nm=now.getHours()*60+now.getMinutes();
+ const leave=inWork(LV,0),total=span(0)-leave,booked=Math.min(total,inWork(JOB,0)),left=Math.max(0,span(nm)-inWork(LV,nm)),leftFree=Math.max(0,left-inWork(JOB,nm));
+ const lunch=state.settings.lb&&state.settings.le?`・昼休み ${esc(state.settings.lb)}〜${esc(state.settings.le)}`:'';
+ el.innerHTML=`<b>今日の仕事 ${esc(label)}</b><div class="big">${total<=0?'今日は終日有給です':nm>=weM?'終業しました':'残り '+fmtHM(left)}</div>
+  ${total>0?`<div class="wbar"><i style="width:${Math.round(booked/total*100)}%"></i></div>`:''}
+  <p>勤務 ${fmtHM(total)}（予定 ${fmtHM(booked)} ・ 空き ${fmtHM(total-booked)}）</p>${leave?`<p>有給 ${fmtHM(leave)}</p>`:''}${nm<weM&&total>0?`<p>今から終業までの空き ${fmtHM(leftFree)}</p>`:''}
+  <p style="color:var(--mute)!important">${lunch.replace('・','')}</p>
+  <button type="button" data-w="set">仕事時間の設定</button>`}
 
 /* projects */
 function pjStats(p){const ts=state.notes.filter(n=>n.pid===p.id),done=ts.filter(n=>n.done),left=ts.filter(n=>!n.done);
@@ -487,7 +617,7 @@ function whenLabel(n){if(!n.wk)return'';const d=addD(keyDate(n.wk),+n.day||0),m=
 function renderProjects(){
  const ps=[...state.projects].sort((a,b)=>(a.done-b.done)||String(a.due||'9999').localeCompare(String(b.due||'9999')));
  if(selPj&&!pjOf(selPj))selPj=null;if(!selPj&&ps.length)selPj=ps[0].id;
- $('#plist').innerHTML=ps.length?ps.map(p=>{const s=pjStats(p),di=dueInfo(p.due);return `<button class="pcard${p.id===selPj?' on':''}" data-p="${esc(p.id)}" style="--pc:${pcolor(p)}"><b>${esc(p.name)}${p.done?'（完了）':''}</b><small><span class="due ${p.done?'':di.c}">${p.due?esc(fmtDate(p.due))+' · ':''}${esc(di.t)}</span> · ${s.done}/${s.total}タスク</small><div class="prog"><i style="width:${s.pct}%"></i></div></button>`}).join(''):'<p class="pempty">まだプロジェクトはありません。「＋ 新規」から作れます。</p>';
+ $('#plist').innerHTML=ps.length?ps.map(p=>{const s=pjStats(p),di=dueInfo(p.due);return `<button class="pcard${p.id===selPj?' on':''}${workOn&&p.cat==='p'?' privdim':''}" data-p="${esc(p.id)}" style="--pc:${pcolor(p)}"><b>${esc(p.name)}${p.done?'（完了）':''}</b><small><span class="due ${p.done?'':di.c}">${p.due?esc(fmtDate(p.due))+' · ':''}${esc(di.t)}</span> · ${s.done}/${s.total}タスク</small><div class="prog"><i style="width:${s.pct}%"></i></div></button>`}).join(''):'<p class="pempty">まだプロジェクトはありません。「＋ 新規」から作れます。</p>';
  const p=selPj?pjOf(selPj):null;
  if(!p){$('#pdet').innerHTML='<p class="pempty">大きな仕事をプロジェクトにして、締切を決め、タスクを付箋に分けていきましょう。</p>';return}
  const s=pjStats(p),di=dueInfo(p.due);
@@ -499,7 +629,7 @@ function renderProjects(){
   <div class="pfacts"><span class="due ${p.done?'':di.c}">締切 <b>${p.due?esc(fmtDate(p.due)):'—'}</b>${esc(di.t)}</span><span>残り <b>${Math.round(s.leftH*10)/10}</b>時間</span><span>完了 <b>${s.done}</b>/ ${s.total}</span>${pace?`<span>${esc(pace)}</span>`:''}</div>
   <div class="prog" style="--pc:${pcolor(p)}"><i style="width:${s.pct}%"></i></div>
   ${p.memo?`<p class="pmemo">${esc(p.memo)}</p>`:''}
-  <div class="pacts"><button id="ptask" class="pri">＋ タスクを付箋に書く</button>${s.unplaced?`<button id="pgo">予定に貼る（${s.unplaced}枚）</button>`:''}</div>
+  <div class="pacts"><button id="ptask" class="pri">＋ タスクを付箋に書く</button><button id="prough">あらあら作る</button>${s.unplaced?`<button id="pgo">予定に貼る（${s.unplaced}枚）</button>`:''}</div>
   <h3>まだ予定に入れていない</h3><div class="pgrid">${un||'<p class="pempty">ありません</p>'}</div>
   ${sc?`<h3>予定に入れた</h3><div class="pgrid">${sc}</div>`:''}
   ${dn?`<h3>完了</h3><div class="pgrid">${dn}</div>`:''}`}
@@ -508,16 +638,13 @@ function setMode(m){mode=m;document.body.dataset.mode=m;$('#modeSeg').querySelec
 let editPj=null;
 function openPj(p){editPj=p;$('#ph').textContent=p?'プロジェクトを編集':'プロジェクトを作る';$('#pname').value=p?p.name:'';$('#pdue').value=p&&p.due||'';$('#pmemo').value=p&&p.memo||'';
  const c=p?pcolor(p):PCOL[state.projects.length%PCOL.length];document.querySelectorAll('input[name=pcol]').forEach(i=>i.checked=i.value===c);
- $('#pdone').checked=!!(p&&p.done);$('#pdoneL').hidden=!p;$('#pdel').hidden=!p;$('#pmsg').textContent='';$('#pdlg').showModal()}
+ document.querySelectorAll('input[name=pcat]').forEach(i=>i.checked=i.value===(p&&p.cat==='p'?'p':'w'));$('#pdone').checked=!!(p&&p.done);$('#pdoneL').hidden=!p;$('#pdel').hidden=!p;$('#pmsg').textContent='';$('#pdlg').showModal()}
 function savePj(){const name=$('#pname').value.trim();if(!name){$('#pmsg').textContent='名前を入れてください。';return}
- const v={name,due:$('#pdue').value||'',memo:$('#pmemo').value.trim(),color:document.querySelector('input[name=pcol]:checked')?.value||PCOL[0]};
+ const v={name,due:$('#pdue').value||'',memo:$('#pmemo').value.trim(),color:document.querySelector('input[name=pcol]:checked')?.value||PCOL[0],cat:document.querySelector('input[name=pcat]:checked')?.value==='p'?'p':'w'};
  snap();if(editPj){Object.assign(editPj,v,{done:$('#pdone').checked})}else{const p=Object.assign({id:gid(),done:false},v);state.projects.push(p);selPj=p.id}
  changed(true);$('#pdlg').close();render()}
 
 /* static parts */
-cols.style.height=ROWS*RH+'px';
-$('#gut').style.height=ROWS*RH+'px';
-$('#gut').innerHTML=Array.from({length:H1-H0},(_,i)=>i?`<span style="top:${i*2*RH}px">${H0+i}:00</span>`:'').join('');
 $('#pens').innerHTML=PENS.map((p,i)=>`<button data-p="${i}" aria-label="${p.n}" class="${i?'':'on'}" style="--pc:${p.c}"><i></i></button>`).join('');
 $('#fdur').innerHTML=DUR.map(m=>`<label><input type="radio" name="dur" value="${m}"><span>${durLabel(m)}</span></label>`).join('');
 $('#fcol').innerHTML=Object.entries(COLORS).map(([k,c])=>`<label style="--c:${c}"><input type="radio" name="col" value="${k}" aria-label="色${k}"><span></span></label>`).join('');
@@ -543,12 +670,22 @@ $('#prevW').onclick=()=>step(-7);$('#nextW').onclick=()=>step(7);$('#prev').oncl
 $('#undo').onclick=undo;
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='z'&&!sheet.open){e.preventDefault();undo()}});
 $('#add').onclick=()=>openSheet(null,null,mode==='proj'?selPj:(trayPj!=='all'?trayPj:null));
+$('#workBtn').onclick=()=>{workOn=!workOn;try{localStorage.setItem(LS+'-work',workOn?'1':'0')}catch(e){}refresh().then(()=>{sched.scrollTop=workOn?0:Math.max(0,(new Date().getHours()-1-H0)*2*RH)});toast(workOn?'仕事モード：仕事時間と仕事の付箋だけを表示しています。':'仕事モードを終了しました。')};
+$('#wdays').innerHTML=DN.map((d,i)=>`<label><input type="checkbox" name="wday" value="${i}"><span>${d}</span></label>`).join('');
+function openWorkSet(){$('#wws').value=state.settings.ws;$('#wwe').value=state.settings.we;$('#wlb').value=state.settings.lb||'';$('#wle').value=state.settings.le||'';document.querySelectorAll('input[name=wday]').forEach(i=>i.checked=workDays().includes(+i.value));$('#wmsg').textContent='';$('#wdlg').showModal()}
+$('#workCard').addEventListener('click',e=>{if(e.target.closest('[data-w=set]'))openWorkSet()});
+$('#wcancel').onclick=()=>$('#wdlg').close();
+$('#wsave').onclick=()=>{const ws=$('#wws').value,we=$('#wwe').value,a=toMin(ws),b=toMin(we),wd=[...document.querySelectorAll('input[name=wday]:checked')].map(i=>+i.value);
+ if(a==null||b==null||b<=a){$('#wmsg').textContent='終業は始業より後の時刻にしてください。';return}if(a<H0*60){$('#wmsg').textContent=`始業は${H0}:00以降にしてください。`;return}if(!wd.length){$('#wmsg').textContent='曜日を1つ以上選んでください。';return}
+ const lb=$('#wlb').value,le=$('#wle').value;if((lb||le)&&!(toMin(lb)!=null&&toMin(le)!=null&&toMin(le)>toMin(lb)&&toMin(lb)>=a&&toMin(le)<=b)){$('#wmsg').textContent='昼休みは仕事時間の中で、終了を開始より後にしてください（なしにする場合は両方空欄）。';return}
+ state.settings=Object.assign({},state.settings,{ws,we,lb:lb||'',le:le||'',wd:wd.sort(),u:Date.now()});changed(true);$('#wdlg').close();render()};
+let rsT;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(!drag&&!rz&&!st)render()},200)});
 $('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('#tfilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;trayPj=b.dataset.f;render()});
 $('#padd').onclick=()=>openPj(null);
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('.pcard');if(!b)return;selPj=b.dataset.p;renderProjects()});
 $('#pdet').addEventListener('click',e=>{const p=pjOf(selPj);if(!p)return;
- if(e.target.closest('#pedit'))openPj(p);else if(e.target.closest('#ptask'))openSheet(null,null,p.id);else if(e.target.closest('#pgo')){trayPj=p.id;setMode('plan')}});
+ if(e.target.closest('#pedit'))openPj(p);else if(e.target.closest('#prough'))openRough(p);else if(e.target.closest('#ptask'))openSheet(null,null,p.id);else if(e.target.closest('#pgo')){trayPj=p.id;setMode('plan')}});
 $('#psave').onclick=savePj;$('#pcancel').onclick=()=>$('#pdlg').close();
 $('#pf').addEventListener('submit',e=>{e.preventDefault();savePj()});
 $('#pdel').onclick=()=>{if(!editPj)return;snap();const id=editPj.id;state.projects=state.projects.filter(p=>p.id!==id);state.notes.forEach(n=>{if(n.pid===id)delete n.pid});changed(true);$('#pdlg').close();toast('プロジェクトを削除しました。付箋はそのまま残っています。');render()};
@@ -565,14 +702,14 @@ const zoneAt=(x,y)=>{for(const el of document.querySelectorAll('.zone')){const r
 const overTray=(x,y)=>{const r=$('.tray').getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom};
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('.note');if(!el||sheet.open||e.target.closest('.ink'))return;
  if(e.pointerType==='pen')penSeen=true;
- if(el.dataset.sid){const sk=state.stacks.find(x=>x.id===el.dataset.sid);if(!sk)return;const r=el.getBoundingClientRect();drag={el,stack:sk,item:sk,x0:e.clientX,y0:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,moved:false,pid:e.pointerId};return}
+ if(el.dataset.sid){const sk=el.dataset.sid==='__leave'?LEAVE:state.stacks.find(x=>x.id===el.dataset.sid);if(!sk)return;const r=el.getBoundingClientRect();drag={el,stack:sk,item:sk,x0:e.clientX,y0:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,moved:false,pid:e.pointerId};return}
  const n=find(el.dataset.id);if(!n)return;
  if(e.target.closest('.ck')){e.preventDefault();snap();n.done=!n.done;changed(true);render();lastDrag=Date.now();return}
  if(e.target.closest('.mn')){e.preventDefault();lastDrag=Date.now();const b=e.target.closest('.mn').getBoundingClientRect();openQuick(n,b.left-150,b.bottom+4);return}
  if(e.target.classList.contains('rz')){rz={el,n,y0:e.clientY,len0:n.dur/30,len:n.dur/30,pid:e.pointerId};return}
  const r=el.getBoundingClientRect();drag={el,n,item:n,x0:e.clientX,y0:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,moved:false,pid:e.pointerId};});
 window.addEventListener('pointermove',e=>{
- if(rz&&e.pointerId===rz.pid){rz.len=clamp(rz.len0+Math.round((e.clientY-rz.y0)/RH),1,ROWS-rz.n.slot);rz.el.style.height=rz.len*RH-2+'px';rz.el.classList.toggle('s1',rz.len<2);rz.el.querySelector('em').textContent=durLabel(rz.len*30);return}
+ if(rz&&e.pointerId===rz.pid){rz.len=clamp(rz.len0+Math.round((e.clientY-rz.y0)/RH),1,ROWS-rz.n.slot);if(isLeave(rz.n))rz.len=clamp(Math.round(rz.len/2)*2,2,ROWS-rz.n.slot);rz.el.style.height=rz.len*RH-2+'px';rz.el.classList.toggle('s1',rz.len<2);rz.el.querySelector('em').textContent=durLabel(rz.len*30);return}
  if(!drag||e.pointerId!==drag.pid)return;
  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.moved=true;
   ghost=drag.el.cloneNode(true);ghost.classList.add('ghost');ghost.style.width=drag.w+'px';ghost.style.height=drag.h+'px';document.body.appendChild(ghost);if(!drag.stack){drag.el.classList.add('lifted');$('#zones').hidden=false;$('#toast').hidden=true}}
@@ -587,9 +724,9 @@ function endPointer(e,cancel){
  if(ghost){ghost.remove();ghost=null}
  const z=d.moved&&!d.stack?zoneAt(e.clientX,e.clientY):null;$('#zones').hidden=true;document.querySelectorAll('.zone').forEach(x=>x.classList.remove('on'));
  if(cancel){render();return}
- if(d.stack){if(!d.moved){openStackSheet(d.stack);return}
+ if(d.stack){if(!d.moved){if(d.stack===LEAVE)toast('「有給」を予定表へドラッグして貼ります。下端を引くと1時間単位で伸び縮みします。');else openStackSheet(d.stack);return}
   lastDrag=Date.now();drag=d;const t=target(e.clientX,e.clientY,(+d.stack.dur||30)/30);drag=null;
-  const mk=()=>{const c=JSON.parse(JSON.stringify(d.stack));return{id:gid(),text:c.text||'',ink:c.ink||null,dur:+c.dur||30,color:c.color||'y',done:false,wk:null,pid:c.pid||null,due:''}};
+  const mk=()=>{const c=JSON.parse(JSON.stringify(d.stack));return{id:gid(),text:c.text||'',ink:c.ink||null,dur:+c.dur||30,color:c.color||'y',done:false,wk:null,pid:c.pid||null,due:'',cat:c.k==='leave'?'w':(isPriv(c)?'p':'w'),k:c.k==='leave'?'leave':undefined}};
   if(t){snap();state.notes.push(Object.assign(mk(),{wk:t.wk,day:t.day,slot:t.slot}));changed(true)}
   else if(overTray(e.clientX,e.clientY)){snap();state.notes.push(mk());changed(true)}
   render();return}
@@ -609,7 +746,7 @@ cols.addEventListener('click',e=>{if(tool!=='move'||Date.now()-lastDrag<400||e.t
 /* board ink */
 let st=null,pan=null;
 const XW=()=>colDates().length*100;
-const ipt=e=>{const r=inkEl.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*XW()*4)/4,Math.round(e.clientY-r.top)]};
+const ipt=e=>{const r=inkEl.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*XW()*4)/4,Math.round((e.clientY-r.top)/r.height*ROWS*RHB*2)/2]};
 inkEl.addEventListener('pointerdown',e=>{
  if(e.pointerType==='pen')penSeen=true;
  if(penSeen&&e.pointerType==='touch'){pan={id:e.pointerId,x:e.clientX,y:e.clientY,t:sched.scrollTop,l:sched.scrollLeft};return}
@@ -619,19 +756,19 @@ inkEl.addEventListener('pointerdown',e=>{
  if(tool==='erase'||(e.buttons&32)||e.button===5){st={erase:true,id:e.pointerId,hit:false};eraseAt(e);return}
  const p=ipt(e),el=document.createElementNS('http://www.w3.org/2000/svg','path');
  el.setAttribute('stroke',pen.c);el.setAttribute('stroke-width',pen.w);inkEl.appendChild(el);
- st={id:e.pointerId,pts:[p[0],p[1]],el,sx:inkEl.getBoundingClientRect().width/XW(),d:`M${p[0]} ${p[1]}l0.1 0`,raf:0,c:pen.k};el.setAttribute('d',st.d)});
+ st={id:e.pointerId,pts:[p[0],p[1]],el,sx:inkEl.getBoundingClientRect().width/XW(),sy:inkEl.getBoundingClientRect().height/(ROWS*RHB),d:`M${p[0]} ${p[1]}l0.1 0`,raf:0,c:pen.k};el.setAttribute('d',st.d)});
 const paintSt=()=>{if(!st||st.erase)return;st.raf=0;st.el.setAttribute('d',st.d)};
 inkEl.addEventListener('pointermove',e=>{
  if(pan&&e.pointerId===pan.id){sched.scrollTop=pan.t-(e.clientY-pan.y);sched.scrollLeft=pan.l-(e.clientX-pan.x);return}
  if(!st||e.pointerId!==st.id)return;
  if(st.erase){eraseAt(e);return}
  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
- for(const ev of evs){const p=ipt(ev),L=st.pts.length;if(Math.hypot((p[0]-st.pts[L-2])*st.sx,p[1]-st.pts[L-1])>1.2){st.pts.push(p[0],p[1]);st.d+=`L${p[0]} ${p[1]}`}}
+ for(const ev of evs){const p=ipt(ev),L=st.pts.length;if(Math.hypot((p[0]-st.pts[L-2])*st.sx,(p[1]-st.pts[L-1])*st.sy)>1.2){st.pts.push(p[0],p[1]);st.d+=`L${p[0]} ${p[1]}`}}
  if(!st.raf)st.raf=requestAnimationFrame(paintSt)});
 function commitInk(){const s=st;st=null;if(!s)return;
  if(s.erase){if(s.hit)s.hit.forEach(k=>changed(false,k));return}
  if(s.raf)cancelAnimationFrame(s.raf);
- const c=clamp(Math.floor(s.pts[0]/100),0,colDates().length-1),k=keyOf(colDates()[c]),off=weekOff(k);
+ const c=clamp(Math.floor(s.pts[0]/100),0,colDates().length-1),d0=colDates()[c],k=keyOf(d0),off=(c-dow(d0))*100;
  const pts=s.pts.map((v,i)=>i%2?v:Math.round((v-off)*4)/4);
  snap();(ink[k]=ink[k]||[]).push({c:s.c||pen.k,p:pts.join(' ')});changed(false,k);renderInk()}
 function inkEnd(e){if(pan&&e.pointerId===pan.id){pan=null;return}if(!st||e.pointerId!==st.id)return;commitInk()}
@@ -639,9 +776,10 @@ inkEl.addEventListener('pointerup',inkEnd);inkEl.addEventListener('pointercancel
 /* stop iOS from treating quick Pencil strokes as double-tap / selection / scroll */
 for(const el of [inkEl,pad]){const stop=e=>{if(e.cancelable)e.preventDefault()};el.addEventListener('touchstart',stop,{passive:false});el.addEventListener('touchmove',stop,{passive:false});el.addEventListener('touchend',stop,{passive:false})}
 document.addEventListener('gesturestart',e=>{if(e.target.closest&&e.target.closest('.ink,#pad'))e.preventDefault()});
-function eraseAt(e){const r=inkEl.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,sx=r.width/XW();let rm=false;
- for(const k of visWeeks()){const arr=ink[k];if(!arr||!arr.length)continue;const off=weekOff(k);
-  for(let i=arr.length-1;i>=0;i--){const a=String(arr[i].p).split(' ').map(Number);for(let j=0;j+1<a.length;j+=2){if(Math.hypot((a[j]+off)*sx-px,a[j+1]-py)<14){if(!st.hit){snap();st.hit=new Set()}st.hit.add(k);arr.splice(i,1);rm=true;break}}}}
+const segDist=(px,py,x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/L)):0;return Math.hypot(px-x1-t*dx,py-y1-t*dy)};
+function eraseAt(e){const r=inkEl.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,sx=r.width/XW(),sy=r.height/(ROWS*RHB);let rm=false;
+ colDates().forEach((d,c)=>{const k=keyOf(d),w=dow(d),arr=ink[k];if(!arr||!arr.length)return;const off=(c-w)*100;
+  for(let i=arr.length-1;i>=0;i--){const a=String(arr[i].p).split(' ').map(Number);for(let j=0;j+1<a.length;j+=2){if(a[j]<w*100-2||a[j]>w*100+102)continue;const x1=(a[j]+off)*sx,y1=a[j+1]*sy,x2=j+3<a.length?(a[j+2]+off)*sx:x1,y2=j+3<a.length?a[j+3]*sy:y1;if(segDist(px,py,x1,y1,x2,y2)<14){if(!st.hit){snap();st.hit=new Set()}st.hit.add(k);arr.splice(i,1);rm=true;break}}}});
  if(rm)renderInk()}
 
 /* note sheet */
@@ -649,6 +787,7 @@ let editing=null,newPos=null,padS=[],ps=null;
 function drawPad(){pad.innerHTML=padS.map(s=>`<path d="${pathD(s.p)}"/>`).join('')}
 function setColor(k){pad.style.setProperty('--c',COLORS[k]||COLORS.y)}
 function openSheet(n,pos,pid){editing=n;newPos=pos;sheetStack=null;$('#fdueL').hidden=false;
+ {const pj=pid?pjOf(pid):null,cat=n?(isPriv(n)?'p':'w'):(pj?(pj.cat==='p'?'p':'w'):(workOn?'w':'p'));document.querySelectorAll('input[name=cat]').forEach(i=>i.checked=i.value===cat)}
  $('#fpj').innerHTML='<option value="">なし</option>'+state.projects.filter(p=>!p.done||(n&&n.pid===p.id)).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
  $('#fpj').value=(n?n.pid:pid)||'';$('#fdue').value=n&&n.due||'';padS=n&&Array.isArray(n.ink)?n.ink.map(s=>({p:s.p})):[];drawPad();
  $('#sh').textContent=n?'付箋を編集':pid&&pjOf(pid)?`「${pjOf(pid).name}」のタスクを書く`:pos?`${DN[pos.day]}曜 ${H0+Math.floor(pos.slot/2)}:${pos.slot%2?'30':'00'} に貼る`:'付箋を書く';
@@ -657,16 +796,19 @@ function openSheet(n,pos,pid){editing=n;newPos=pos;sheetStack=null;$('#fdueL').h
  document.querySelectorAll('input[name=dur]').forEach(i=>i.checked=+i.value===dur);
  document.querySelectorAll('input[name=col]').forEach(i=>i.checked=i.value===c);setColor(c);
  $('#fdone').checked=!!(n&&n.done);$('#fdoneL').hidden=!n;$('#fdel').hidden=!n;$('#fback').hidden=!(n&&n.wk);$('#fcopy').hidden=!n;
+ const lv=isLeave(n);document.querySelectorAll('input[name=dur]').forEach(i=>{i.closest('label').hidden=lv&&+i.value%60!==0});$('#fcat').closest('fieldset').hidden=lv;
  $('#fmsg').textContent='';setPadTool('pen');
  sheet.showModal()}
 let sheetStack=null;
+const LEAVE={id:'__leave',text:'有給',dur:60,color:'g',k:'leave',cat:'w'};
 function openStackSheet(sk){openSheet(null,null,sk?sk.pid:null);sheetStack=sk||'new';
  $('#sh').textContent=sk?'よく使う付箋を編集':'よく使う付箋（束）を作る';$('#fdueL').hidden=true;
  if(sk){$('#ftx').value=sk.text||'';padS=Array.isArray(sk.ink)?sk.ink.map(x=>({p:x.p})):[];drawPad();
   document.querySelectorAll('input[name=dur]').forEach(i=>i.checked=+i.value===(+sk.dur||30));
-  document.querySelectorAll('input[name=col]').forEach(i=>i.checked=i.value===sk.color);setColor(sk.color)}
+  document.querySelectorAll('input[name=col]').forEach(i=>i.checked=i.value===sk.color);setColor(sk.color);document.querySelectorAll('input[name=cat]').forEach(i=>i.checked=i.value===(isPriv(sk)?'p':'w'))}
  $('#fdel').hidden=!sk;$('#fdel').textContent=sk?'束を削除':'削除'}
 $('#stkAdd').onclick=()=>openStackSheet(null);
+$('#fpj').addEventListener('change',()=>{const pj=pjOf($('#fpj').value);if(pj)document.querySelectorAll('input[name=cat]').forEach(i=>i.checked=i.value===(pj.cat==='p'?'p':'w'))});
 $('#fcol').addEventListener('change',e=>setColor(e.target.value));
 const ppt=e=>{const r=pad.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*3000)/10,Math.round((e.clientY-r.top)/r.height*1800)/10]};
 let padTool='pen';
@@ -695,6 +837,7 @@ function openQuick(n,x,y){qn=n;const g=!!n.wk,m=$('#qmenu');
  m.innerHTML=[`<button data-q="done">${n.done?'未完了に戻す':'完了にする'}</button>`,
   `<button data-q="tray">コピー（トレイへ）</button>`,
   g?`<button data-q="day">翌日の同じ時刻にコピー</button><button data-q="week">翌週の同じ時刻にコピー</button><button data-q="multi">まとめてコピー…</button><button data-q="back">トレイに戻す</button>`:'',
+  (+n.dur||30)>=60&&!isLeave(n)?`<button data-q="split">分割…</button>`:'',
   `<button data-q="stack">よく使う付箋に登録</button>`,
   `<button data-q="edit">開いて編集</button><hr><button data-q="del" class="danger">削除</button>`].join('');
  m.hidden=false;const r=m.getBoundingClientRect();
@@ -704,7 +847,8 @@ const closeQuick=()=>{$('#qmenu').hidden=true;qn=null};
 $('#qmenu').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b||!qn)return;const n=qn,q=b.dataset.q;closeQuick();
  if(q==='edit'){openSheet(n,null);return}
  if(q==='multi'){openMulti(n);return}
- if(q==='stack'){snap();state.stacks.push({id:gid(),text:n.text||'',ink:n.ink?JSON.parse(JSON.stringify(n.ink)):null,dur:+n.dur||30,color:n.color||'y',pid:n.pid||null});changed(true);render();toast('「よく使う付箋」に登録しました。トレイの束からドラッグして使えます。');return}
+ if(q==='split'){openSplit({note:n,text:n.text||'',dur:+n.dur||30});return}
+ if(q==='stack'){snap();state.stacks.push({id:gid(),text:n.text||'',ink:n.ink?JSON.parse(JSON.stringify(n.ink)):null,dur:+n.dur||30,color:n.color||'y',pid:n.pid||null,cat:isPriv(n)?'p':'w'});changed(true);render();toast('「よく使う付箋」に登録しました。トレイの束からドラッグして使えます。');return}
  snap();
  if(q==='done')n.done=!n.done;
  else if(q==='del'){state.notes=state.notes.filter(x=>x!==n);toast('削除しました。「元に戻す」で戻せます。')}
@@ -734,19 +878,164 @@ $('#cgo').onclick=()=>{const t=multiTargets();if(!t.length)return;snap();t.forEa
 $('#fcopy').onclick=()=>{if(!editing)return;snap();const c=JSON.parse(JSON.stringify(editing));c.id=gid();c.done=false;c.wk=null;delete c.day;delete c.slot;state.notes.push(c);changed(true);sheet.close();render();toast('コピーをトレイに置きました。好きな枠へドラッグしてください。')};
 $('#fback').onclick=()=>{if(!editing)return;snap();editing.wk=null;changed(true);sheet.close();render()};
 function saveNote(){padCommit();
- const pid=$('#fpj').value||null,due=$('#fdue').value||'',text=$('#ftx').value.trim(),dur=+(document.querySelector('input[name=dur]:checked')?.value||30),color=document.querySelector('input[name=col]:checked')?.value||'y',inkv=padS.length?padS.map(s=>({p:s.p})):null;
+ const cat=document.querySelector('input[name=cat]:checked')?.value==='p'?'p':'w',pid=$('#fpj').value||null,due=$('#fdue').value||'',text=$('#ftx').value.trim(),dur=+(document.querySelector('input[name=dur]:checked')?.value||30),color=document.querySelector('input[name=col]:checked')?.value||'y',inkv=padS.length?padS.map(s=>({p:s.p})):null;
  if(!editing&&!text&&!inkv){$('#fmsg').textContent='手書きするか、文字を入力してください。';return}
- if(sheetStack){snap();const v={text,ink:inkv,dur,color,pid};if(sheetStack==='new')state.stacks.push(Object.assign({id:gid()},v));else Object.assign(sheetStack,v);changed(true);sheet.close();render();return}
+ if(sheetStack){snap();const v={text,ink:inkv,dur,color,pid,cat};if(sheetStack==='new')state.stacks.push(Object.assign({id:gid()},v));else Object.assign(sheetStack,v);changed(true);sheet.close();render();return}
  snap();
- if(editing){Object.assign(editing,{text,ink:inkv,dur,color,done:$('#fdone').checked,pid,due});if(editing.wk)editing.slot=Math.min(editing.slot,ROWS-dur/30)}
- else{const n={id:gid(),text,ink:inkv,dur,color,done:false,wk:null,pid,due};if(newPos)Object.assign(n,{wk:newPos.wk,day:newPos.day,slot:Math.min(newPos.slot,ROWS-dur/30)});state.notes.push(n)}
+ if(editing){Object.assign(editing,{text,ink:inkv,dur,color,done:$('#fdone').checked,pid,due,cat});if(editing.wk)editing.slot=Math.min(editing.slot,ROWS-dur/30)}
+ else{const n={id:gid(),text,ink:inkv,dur,color,done:false,wk:null,pid,due,cat};if(newPos)Object.assign(n,{wk:newPos.wk,day:newPos.day,slot:Math.min(newPos.slot,ROWS-dur/30)});state.notes.push(n)}
  changed(true);sheet.close();render()}
 $('#fsave').addEventListener('click',saveNote);
 $('#f').addEventListener('submit',e=>{e.preventDefault();saveNote()});
 $('#ftx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#ftx').blur()}});
 
+/* ==== rough tasks: 型 (offline) or AI (claude.ai, online) -> placed backward from the project deadline ==== */
+let aiNS=null,rgP=null,rgRows=[],rgDel=false;
+const normDur=d=>{d=+d||60;return DUR.reduce((a,b)=>Math.abs(b-d)<Math.abs(a-d)?b:a,DUR[0])};
+const ymdDate=s=>{const a=String(s||'').split('-').map(Number);return a.length===3&&a.every(isFinite)?new Date(a[0],a[1]-1,a[2]):null};
+function buildOcc(){const occ=new Set();for(const n of state.notes){if(!n.wk||n.slot==null)continue;const k=addD(keyDate(n.wk),+n.day||0).toDateString(),s=+n.slot||0,l=(+n.dur||30)/30;for(let i=s;i<s+l;i++)occ.add(k+'|'+i)}return occ}
+/* start slots on day d where len free 30-min slots fit inside one working interval (lunch is never crossed) */
+function freeStarts(d,len,occ,fromMin){const k=d.toDateString(),out=[];
+ for(const [a,b] of workIv()){const s0=Math.ceil((Math.max(a,fromMin)-H0*60)/30),s1=Math.floor((b-H0*60)/30)-len;
+  for(let s=Math.max(0,s0);s<=s1&&s+len<=ROWS;s++){let ok=true;for(let i=s;i<s+len;i++)if(occ.has(k+'|'+i)){ok=false;break}if(ok)out.push(s)}}
+ return out}
+/* rough plan: window = today .. the rb-th work day before the deadline; per-day cap rc (minutes of this project, counting its existing notes);
+   'even' spreads tasks over the window (quota = total / days, raised to the cap if that leaves tasks out), 'back' packs from the window's end.
+   Task order is always kept. A task longer than the quota/cap may sit alone on a day. */
+function planRough(rows,p){const res=rows.map(r=>({t:r.t,d:r.d,pos:null}));if(!p||p.cat==='p'||!workIv().length||!res.length)return res;
+ const S=state.settings,cap=+S.rc||0,t0=today0(),now=new Date(),nowM=now.getHours()*60+now.getMinutes()+1;
+ const isWD=d=>workDays().includes(dow(d)),from=d=>d.getTime()===t0.getTime()?nowM:0,due=ymdDate(p.due);
+ const days=[];
+ if(due){let c=due,b=0;while(b<(+S.rb||1)){c=addD(c,-1);if(isWD(c))b++}for(let d=t0;d<=c;d=addD(d,1))if(isWD(d))days.push(d)}
+ else for(let k=0,d=t0;k<120;k++,d=addD(d,1))if(isWD(d))days.push(d);
+ if(!days.length)return res;
+ const T=res.reduce((a,r)=>a+r.d,0),qmax=cap||Infinity;
+ const run=(q,back)=>{const occ=buildOcc(),used=new Map();res.forEach(r=>r.pos=null);
+  for(const n of state.notes){if(n.pid!==p.id||!n.wk)continue;const k=addD(keyDate(n.wk),+n.day||0).toDateString();used.set(k,(used.get(k)||0)+(+n.dur||30))}
+  const ok=(k,m)=>{const u=used.get(k)||0;return u===0||u+m<=q};
+  const put=(r,d,s)=>{const len=r.d/30,k=d.toDateString();for(let i=s;i<s+len;i++)occ.add(k+'|'+i);used.set(k,(used.get(k)||0)+r.d);r.pos={wk:keyOf(d),day:dow(d),slot:s,date:d}};
+  if(!back){let di=0,lim=0;
+   for(const r of res){const len=r.d/30;let done=false;
+    for(;di<days.length;di++,lim=0){const d=days[di];if(!ok(d.toDateString(),r.d))continue;const ss=freeStarts(d,len,occ,from(d)).filter(s=>s>=lim);if(ss.length){put(r,d,ss[0]);lim=ss[0]+len;done=true;break}}
+    if(!done)break}}
+  else{let di=days.length-1,lim=Infinity;
+   for(let i=res.length-1;i>=0;i--){const r=res[i],len=r.d/30;let done=false;
+    for(;di>=0;di--,lim=Infinity){const d=days[di];if(!ok(d.toDateString(),r.d))continue;const ss=freeStarts(d,len,occ,from(d)).filter(s=>s+len<=lim);if(ss.length){const s=ss[ss.length-1];put(r,d,s);lim=s;done=true;break}}
+    if(!done)break}}
+  return res.every(r=>r.pos)};
+ if(due&&S.rm!=='back'){const q=Math.min(qmax,Math.max(30,Math.ceil(T/days.length/30)*30));if(!run(q,false)&&q<qmax)run(qmax,false)}
+ else run(qmax,!!due);
+ return res}
+const posLabel=pos=>{const d=pos.date,m=pos.slot*30+H0*60;return `${d.getMonth()+1}/${d.getDate()}（${DN[dow(d)]}）${Math.floor(m/60)}:${m%60?'30':'00'}〜`};
+function roughInfo(p){if(p.cat==='p')return 'プライベートのプロジェクトなので、予定表には貼らずトレイに置きます。';
+ if(!workIv().length)return '仕事時間が設定されていないため、トレイに置きます。';
+ const due=ymdDate(p.due),w=`仕事時間（${state.settings.ws}〜${state.settings.we}・昼休みを除く・${workDays().map(i=>DN[i]).join('')}）`;
+ return due?`締切 ${due.getMonth()+1}/${due.getDate()} に向けて、${w}の空き枠に貼ります。下で余裕と1日の上限を変えられます（次回も同じ設定）。`:`締切がないので、今から${w}の空き枠に前から詰めます（1日の上限は下で変更）。`}
+function renderRough(){const plan=planRough(rgRows,rgP);
+ $('#rlist').innerHTML=rgRows.length?rgRows.map((r,i)=>`<div class="rrow" data-i="${i}"><b>${i+1}</b><input class="rt" value="${esc(r.t)}" maxlength="60" aria-label="タスク名"><select class="rd" aria-label="所要時間">${DUR.map(m=>`<option value="${m}"${m===r.d?' selected':''}>${durLabel(m)}</option>`).join('')}</select><span class="rp"></span><span class="rbtn">${r.d>=60?'<button type="button" class="rs">分割</button>':''}<button type="button" class="rx">外す</button></span></div>`).join(''):'<p class="pempty" style="padding:16px 0">まだタスクがありません。型を選んで「型から作る」を押すか、行を足してください。</p>';
+ updRoughPos(plan)}
+function updRoughPos(plan){plan=plan||planRough(rgRows,rgP);const rows=$('#rlist').querySelectorAll('.rrow');let no=0;
+ plan.forEach((x,i)=>{const el=rows[i]&&rows[i].querySelector('.rp');if(!el)return;if(x.pos){el.textContent=posLabel(x.pos);el.classList.remove('no')}else{no++;el.textContent=rgP.cat==='p'||!workIv().length?'トレイへ':'期間内に入りきらない → トレイへ';el.classList.toggle('no',rgP.cat!=='p'&&!!workIv().length)}});
+ const n=rgRows.filter(r=>r.t.trim()).length,h=rgRows.reduce((a,r)=>a+(r.t.trim()?r.d:0),0)/60;
+ $('#rgo').disabled=!n;$('#rgo').textContent=n?`付箋を${n}枚作って貼る（計${Math.round(h*10)/10}時間）`:'付箋を作って貼る';
+ if(no&&rgP.cat!=='p'&&workIv().length)$('#rmsg').textContent=`${no}枚は期間内に入りきりません（トレイに置きます）。余裕の日数を減らすか、1日の上限を上げると入ることがあります。`;else if(/入りきりません/.test($('#rmsg').textContent))$('#rmsg').textContent=''}
+function fillTplSel(keep){const sel=$('#rtpl'),v=keep||sel.value;sel.innerHTML=(state.tpls||[]).length?state.tpls.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}（${(t.items||[]).length}件）</option>`).join(''):'<option value="">（型がありません）</option>';if(v&&state.tpls.some(t=>t.id===v))sel.value=v;$('#rfrom').disabled=!state.tpls.length;$('#rtdel').disabled=!state.tpls.length}
+function openRough(p){rgP=p;rgRows=[];rgDel=false;$('#rh').textContent=`「${p.name}」のタスクをあらあら作る`;$('#rinfo').textContent=roughInfo(p);$('#rmsg').textContent='';
+ fillTplSel();$('#rtname').value='';$('#rtdel').textContent='選んでいる型を削除';$('#rmemo').value=p.memo||'';$('#raiBox').hidden=!(aiNS&&navigator.onLine!==false);$('#rai').disabled=false;
+ const S=state.settings;$('#rrb').value=String(S.rb);$('#rrc').value=String(S.rc);$('#rrm').value=S.rm;
+ $('#ropt').hidden=p.cat==='p'||!workIv().length;$('#rrbL').hidden=$('#rrmL').hidden=!ymdDate(p.due);
+ renderRough();$('#rdlg').showModal()}
+$('#ropt').addEventListener('change',()=>{state.settings=Object.assign({},state.settings,{rb:+$('#rrb').value,rc:+$('#rrc').value,rm:$('#rrm').value==='back'?'back':'even',u:Date.now()});changed(true);updRoughPos()});
+$('#rlist').addEventListener('input',e=>{const row=e.target.closest('.rrow');if(!row)return;const r=rgRows[+row.dataset.i];if(!r)return;
+ if(e.target.classList.contains('rt')){r.t=e.target.value;updRoughPos()}});
+$('#rlist').addEventListener('change',e=>{const row=e.target.closest('.rrow');if(!row)return;const r=rgRows[+row.dataset.i];if(r&&e.target.classList.contains('rd')){r.d=+e.target.value;updRoughPos()}});
+$('#rlist').addEventListener('click',e=>{const sb=e.target.closest('.rs');if(sb){const i=+sb.closest('.rrow').dataset.i;if(rgRows[i])openSplit({row:i,text:rgRows[i].t,dur:rgRows[i].d});return}
+ const b=e.target.closest('.rx');if(!b)return;rgRows.splice(+b.closest('.rrow').dataset.i,1);renderRough()});
+$('#radd').onclick=()=>{rgRows.push({t:'',d:60});renderRough();const ins=$('#rlist').querySelectorAll('.rt');ins[ins.length-1]?.focus()};
+$('#rclr').onclick=()=>{rgRows=[];renderRough()};
+$('#rfrom').onclick=()=>{const t=state.tpls.find(x=>x.id===$('#rtpl').value);if(!t)return;rgRows.push(...(t.items||[]).map(x=>({t:String(x.t||''),d:normDur(x.d)})));$('#rtname').value=t.name;renderRough();$('#rmsg').textContent=`「${t.name}」の${(t.items||[]).length}件を入れました。名前や時間を直し、要らない行は外してください。`};
+$('#rtpl').addEventListener('change',()=>{rgDel=false;$('#rtdel').textContent='選んでいる型を削除'});
+$('#rtsave').onclick=()=>{const name=$('#rtname').value.trim(),items=rgRows.filter(r=>r.t.trim()).map(r=>({t:r.t.trim(),d:r.d}));
+ if(!name){$('#rmsg').textContent='型の名前を入れてください。';return}if(!items.length){$('#rmsg').textContent='一覧にタスクがありません。';return}
+ snap();const ex=state.tpls.find(t=>t.name===name);if(ex)ex.items=items;else state.tpls.push({id:'tpl-'+gid(),name,items});changed(true);fillTplSel(ex?ex.id:state.tpls[state.tpls.length-1].id);$('#rmsg').textContent=`型「${name}」を${ex?'上書き':'保存'}しました（${items.length}件）。`};
+$('#rtdel').onclick=()=>{const t=state.tpls.find(x=>x.id===$('#rtpl').value);if(!t)return;
+ if(!rgDel){rgDel=true;$('#rtdel').textContent=`もう一度押すと「${t.name}」を削除`;return}
+ rgDel=false;$('#rtdel').textContent='選んでいる型を削除';snap();state.tpls=state.tpls.filter(x=>x!==t);changed(true);fillTplSel();$('#rmsg').textContent=`型「${t.name}」を削除しました。「元に戻す」で戻せます。`};
+$('#rai').onclick=async()=>{if(!aiNS||!rgP)return;const msg=$('#rmsg'),btn=$('#rai'),p=rgP,memo=$('#rmemo').value.trim();
+ btn.disabled=true;msg.textContent='AIが考えています…';
+ const prompt=`あなたは業務計画のアシスタントです。次のプロジェクトを、付箋1枚ずつに書く作業タスクに分けてください。
+- プロジェクト名: ${p.name}
+- 締切: ${p.due||'なし'}
+- 業務内容: ${memo||'（記載なし。プロジェクト名から一般的な進め方を考える）'}
+${rgRows.length?'- すでに一覧にあるタスク（重ねて出さない）: '+rgRows.map(r=>r.t).filter(Boolean).join('、')+'\n':''}
+条件:
+- 作業する順番に並べる
+- 1つのタスクの所要時間は 30,60,90,120,180,240（分）のどれか
+- タスク名は20文字以内の日本語
+- 3〜12個
+- 締切当日の本番そのもの（開催・提出・納品の当日の作業）は含めない
+出力はJSONの配列だけ。説明文は書かない: [{"t":"タスク名","d":60}]`;
+ try{const r=await aiNS(prompt,{modelTier:'quick'});const m=String(r&&r.text||'').match(/\[[\s\S]*\]/);let a=[];try{a=m?JSON.parse(m[0]):[]}catch(_){}
+  const it=(Array.isArray(a)?a:[]).filter(x=>x&&x.t).slice(0,15).map(x=>({t:String(x.t).slice(0,60),d:normDur(x.d)}));
+  if(!it.length){msg.textContent='AIの答えを読み取れませんでした。もう一度押すか、型から作ってください。';return}
+  if(rgP!==p)return;rgRows.push(...it);renderRough();msg.textContent=`AIの案を${it.length}件入れました。直してから確定してください。`}
+ catch(e){const c=e&&e.code||'error';if(c==='not_granted'){aiNS=null;$('#raiBox').hidden=true;msg.textContent='AIは使えない設定になっています。型から作ってください。'}
+  else msg.textContent=c==='rate_limited'?'AIが混み合っています。少し待ってからもう一度押してください。':`AIで作れませんでした（${c}）。ネットの状態を確かめるか、型から作ってください。`}
+ finally{btn.disabled=false}};
+$('#rcancel').onclick=()=>$('#rdlg').close();
+$('#rgo').onclick=()=>{const p=rgP;if(!p)return;const plan=planRough(rgRows.filter(r=>r.t.trim()).map(r=>({t:r.t.trim(),d:r.d})),p);if(!plan.length)return;
+ snap();let placed=0;plan.forEach(x=>{const n={id:gid(),text:x.t,ink:null,dur:x.d,color:'y',done:false,wk:null,pid:p.id,due:'',cat:p.cat==='p'?'p':'w'};if(x.pos){Object.assign(n,{wk:x.pos.wk,day:x.pos.day,slot:x.pos.slot});placed++}state.notes.push(n)});
+ changed(true);$('#rdlg').close();render();toast(`付箋を${plan.length}枚作りました（予定に${placed}枚${plan.length-placed?`・トレイに${plan.length-placed}枚`:''}）。「元に戻す」でまとめて取り消せます。`)};
+
+/* ==== split a note (or a row of the rough list) into several ==== */
+let spl=null;
+const splitBase=t=>String(t||'').replace(/（\d+\/\d+）$/,'');
+const splitLabel=(t,i,n)=>splitBase(t)+`（${i}/${n}）`;
+function splitDurs(){if(!spl)return null;if(spl.mode==='eq'){const k=spl.eqN;return k?Array(k).fill(spl.dur/k):null}return spl.pieces.slice()}
+/* positions for pieces 2.. of a placed note: after piece 1, in free work-time slots (pieces stay in order); null = tray */
+function splitPlace(n,durs){const out=durs.map(()=>null);if(!n||!n.wk||isPriv(n)||!workIv().length)return out;
+ const occ=new Set();for(const x of state.notes){if(x===n||!x.wk||x.slot==null)continue;const k=addD(keyDate(x.wk),+x.day||0).toDateString(),s=+x.slot||0,l=(+x.dur||30)/30;for(let i=s;i<s+l;i++)occ.add(k+'|'+i)}
+ const d0=addD(keyDate(n.wk),+n.day||0),s0=+n.slot||0,l0=durs[0]/30;for(let i=s0;i<s0+l0;i++)occ.add(d0.toDateString()+'|'+i);
+ const t0=today0(),now=new Date(),nowM=now.getHours()*60+now.getMinutes()+1;let d=d0<t0?t0:d0,lim=d0<t0?0:s0+l0;
+ for(let j=1;j<durs.length;j++){const len=durs[j]/30;
+  for(let k=0;k<120;k++,d=addD(d,1),lim=0){if(!workDays().includes(dow(d)))continue;const ss=freeStarts(d,len,occ,d.getTime()===t0.getTime()?nowM:0).filter(s=>s>=lim);
+   if(ss.length){const s=ss[0];for(let i=s;i<s+len;i++)occ.add(d.toDateString()+'|'+i);out[j]={wk:keyOf(d),day:dow(d),slot:s,date:d};lim=s+len;break}}
+  if(!out[j])break}
+ return out}
+function renderSplit(){const T=spl.dur;$('#smode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===spl.mode));$('#seq').hidden=spl.mode!=='eq';$('#scu').hidden=spl.mode!=='cu';
+ $('#sn').innerHTML=[2,3,4].map(k=>{const okk=T%(k*30)===0;return `<label><input type="radio" name="sn" value="${k}"${spl.eqN===k?' checked':''}${okk?'':' disabled'}><span${okk?'':' style="opacity:.35"'}>${k}等分（${okk?durLabel(T/k):'割り切れない'}）</span></label>`}).join('');
+ const opts=v=>{let h='';for(let m=30;m<T;m+=30)h+=`<option value="${m}"${m===v?' selected':''}>${durLabel(m)}</option>`;return h};
+ $('#spieces').innerHTML=spl.pieces.map((v,i)=>`<div class="srow" data-i="${i}"><b>${i+1}枚目</b><select>${opts(v)}</select>${spl.pieces.length>2?'<button type="button" class="sx">外す</button>':''}</div>`).join('');
+ updSplit()}
+function updSplit(){const durs=splitDurs(),T=spl.dur;let ok=!!durs,txt='';
+ if(spl.mode==='cu'){const sum=spl.pieces.reduce((a,b)=>a+b,0);ok=sum===T;txt=`合計 ${durLabel(sum)}／元 ${durLabel(T)}`+(sum<T?`（あと${durLabel(T-sum)}）`:sum>T?`（${durLabel(sum-T)}多い）`:'')+'\n'}
+ if(ok){const pos=spl.note?splitPlace(spl.note,durs):null;
+  txt+=durs.map((d,i)=>`・${splitLabel(spl.text||'付箋',i+1,durs.length)} ${durLabel(d)}`+(spl.note?(i===0?(spl.note.wk?' → 今の場所':' → トレイ'):(pos[i]?' → '+posLabel(pos[i]):' → トレイ')):'')).join('\n')}
+ else if(spl.mode==='eq')txt='分ける数を選んでください。';
+ $('#sprev').textContent=txt;$('#sgo').disabled=!ok}
+function openSplit(o){spl=Object.assign({mode:'eq',eqN:0,pieces:[]},o);const T=spl.dur;
+ spl.eqN=[2,3,4].find(k=>T%(k*30)===0)||0;if(!spl.eqN)spl.mode='cu';
+ const h=Math.ceil(T/60)*30;spl.pieces=[h,T-h];
+ $('#sinfo').textContent=`「${spl.text||'手書きの付箋'}」（${durLabel(T)}）を分けます。`+(spl.note&&spl.note.wk?(isPriv(spl.note)?'1枚目は今の場所に残し、残りはトレイに置きます（プライベートの付箋のため）。':'1枚目は今の場所に残し、残りはその後の仕事時間の空き枠に貼ります。'):'');
+ renderSplit();$('#sdlg').showModal()}
+$('#smode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!spl)return;spl.mode=b.dataset.s;renderSplit()});
+$('#sn').addEventListener('change',e=>{if(!spl)return;spl.eqN=+e.target.value;updSplit()});
+$('#spieces').addEventListener('change',e=>{const row=e.target.closest('.srow');if(!row||!spl)return;spl.pieces[+row.dataset.i]=+e.target.value;updSplit()});
+$('#spieces').addEventListener('click',e=>{const b=e.target.closest('.sx');if(!b||!spl)return;spl.pieces.splice(+b.closest('.srow').dataset.i,1);renderSplit()});
+$('#sadd').onclick=()=>{if(!spl)return;const T=spl.dur,sum=spl.pieces.reduce((a,b)=>a+b,0);if(spl.pieces.length>=T/30)return;
+ if(sum<T)spl.pieces.push(T-sum);else{let i=spl.pieces.indexOf(Math.max(...spl.pieces));if(spl.pieces[i]<60)return;const half=Math.floor(spl.pieces[i]/60)*30;spl.pieces[i]-=half;spl.pieces.push(half)}renderSplit()};
+$('#scancel').onclick=()=>$('#sdlg').close();
+$('#sgo').onclick=()=>{const durs=splitDurs();if(!spl||!durs||durs.length<2)return;const o=spl,N=durs.length;
+ if(o.row!=null){rgRows.splice(o.row,1,...durs.map((d,i)=>({t:splitLabel(o.text,i+1,N),d})));$('#sdlg').close();renderRough();$('#rmsg').textContent=`${N}つに分けました。`;return}
+ const n=o.note;if(!n||!state.notes.includes(n)){$('#sdlg').close();return}
+ const pos=splitPlace(n,durs);snap();
+ for(let i=1;i<N;i++){const c=JSON.parse(JSON.stringify(n));c.id=gid();c.done=false;c.dur=durs[i];c.text=splitLabel(o.text,i+1,N);
+  if(pos[i])Object.assign(c,{wk:pos[i].wk,day:pos[i].day,slot:pos[i].slot});else{c.wk=null;delete c.day;delete c.slot}state.notes.push(c)}
+ n.dur=durs[0];n.text=splitLabel(o.text,1,N);
+ const tray=pos.slice(1).filter(x=>!x).length;changed(true);$('#sdlg').close();render();toast(`${N}枚に分けました${tray?`（${tray}枚はトレイ）`:''}。「元に戻す」で戻せます。`)};
+
 /* data export / import */
-const exportJSON=()=>JSON.stringify({app:'fusen-board',v:3,h0:H0,t:Date.now(),it:inkT,notes:state.notes,projects:state.projects,stacks:state.stacks,tomb:state.tomb,ink});
+const exportJSON=()=>JSON.stringify({app:'fusen-board',v:3,h0:H0,t:Date.now(),it:inkT,notes:state.notes,projects:state.projects,stacks:state.stacks,tpls:state.tpls,tomb:state.tomb,settings:state.settings,ink});
 const markExport=()=>{try{localStorage.setItem(LS+'-exported',String(Date.now()))}catch(e){}};
 async function showSnaps(){const el=$('#snaps');if(!IDB.db){el.innerHTML='<p class="dnote">このブラウザでは自動バックアップを使えません。</p>';return}
  const keys=((await idb('snaps','readonly',o=>o.getAllKeys()))||[]).sort().reverse();
@@ -777,7 +1066,7 @@ resetSig();
 document.body.dataset.mode=mode;$('#modeSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
 $('#sample').hidden=!seeded;
 render();
-sched.scrollTop=Math.max(0,(new Date().getHours()-1-H0)*2*RH);
+sched.scrollTop=workOn?0:Math.max(0,(new Date().getHours()-1-H0)*2*RH);
 setInterval(()=>{if(!drag&&!rz&&!st)render()},60000);
 idbOpen().then(async d=>{if(!d)return;const p=await idb('kv','readonly',o=>o.get('main'));
  if(p&&Array.isArray(p.notes)&&!touched&&((+p.t||0)>boardT||seeded)&&p.notes.length){applyData(p);resetSig();boardT=+p.t||Date.now();inkT=p.it||{};seeded=false;$('#sample').hidden=true;lsSave();render();toast('バックアップから付箋を復元しました。')}
@@ -786,7 +1075,7 @@ idbOpen().then(async d=>{if(!d)return;const p=await idb('kv','readonly',o=>o.get
 /* offline edition: everything stays on this device */
 setStatus('この端末に保存');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v10');
+const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v11');
  setStatus(ok?'この端末に保存・オフライン準備OK':'この端末に保存・オフライン準備中（ネットありで一度閉じて開き直してください）')}catch(e){setStatus('この端末に保存・このブラウザはオフライン非対応')}};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offState,1500)).catch(()=>setStatus('この端末に保存・このブラウザはオフライン非対応')));
  navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(offState,500))}
