@@ -160,7 +160,7 @@ legend{font-size:13px;color:var(--mute);margin-bottom:4px}
 #qmenu button:hover,#qmenu button:focus-visible{background:var(--half)}
 #qmenu .danger{color:#d6336c}
 #qmenu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
-.stk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.stk-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 8px}
 .stk-head h2{margin:0!important}
 .stk-head button{min-height:36px;font-size:13px;padding:0 10px}
 .stacks{margin-bottom:16px}
@@ -312,12 +312,12 @@ textarea.ta{display:block;width:100%;margin-top:4px;font:16px 'Zen Kaku Gothic N
 <div id="syncBar" class="syncbar" hidden><span>オフライン版で書いた変更があります。ネットにつながっているので、claude.ai版と同期しましょう。</span><button type="button" id="sbGo" class="pri">同期する</button><button type="button" id="sbLater">あとで</button></div>
 <main id="planMain">
  <aside class="tray">
-  <div class="stk-head"><h2>よく使う付箋</h2><button id="stkAdd" type="button">＋ 束を作る</button></div>
-  <div class="tlist stacks" id="stacks"></div>
   <div id="workCard" class="wcard" hidden></div>
   <h2>未配置の付箋 <small id="tcount"></small></h2>
   <div class="tfilter" id="tfilter"></div>
   <div class="tlist" id="tray"></div>
+  <div class="stk-head"><h2>よく使う付箋</h2><button id="stkAdd" type="button">＋ 束を作る</button></div>
+  <div class="tlist stacks" id="stacks"></div>
   <p>付箋をドラッグして予定に貼ります。ドラッグ中に下に出る「削除」「トレイにコピー」に落とすとすぐ処理できます。右上の「⋯」でもメニューが開きます。下端をつまむと時間を伸び縮みできます。空いている枠をタップしても書けます。</p>
   <p id="sample">最初はサンプルの付箋が入っています。タップで編集・削除できます。</p>
  </aside>
@@ -1170,7 +1170,7 @@ idbOpen().then(async d=>{if(!d)return;const p=await idb('kv','readonly',o=>o.get
 /* offline edition: everything stays on this device */
 setStatus('この端末に保存');
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v13');
+const offState=async()=>{try{const ok=navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.has('fusen-offline-v14');
  setStatus(ok?'この端末に保存・オフライン準備OK':'この端末に保存・オフライン準備中（ネットありで一度閉じて開き直してください）')}catch(e){setStatus('この端末に保存・このブラウザはオフライン非対応')}};
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>setTimeout(offState,1500)).catch(()=>setStatus('この端末に保存・このブラウザはオフライン非対応')));
  navigator.serviceWorker.addEventListener('controllerchange',()=>setTimeout(offState,500))}
